@@ -75,7 +75,7 @@ AprendeAndroid2/
 
 ---
 
-## 🔗 Enlaces web
+## 🔗 Enlaces web · UT02
 
 En esta sección encontrarás aquellos enlaces de interés necesarios para ampliar e investigar los contenidos de la unidad.
 
@@ -153,5 +153,115 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
   https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter
 - **Kotlin. Funciones de orden superior y lambdas** (en inglés). (kotlinlang.org)
   https://kotlinlang.org/docs/lambdas.html
+
+> 💡 Si alguna página no está disponible en español, cambia `?hl=es-419` por `?hl=es` o elimínalo para ver la versión original en inglés, que suele estar más actualizada.
+
+---
+
+## UT03 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores
+
+### Objetivos de aprendizaje
+
+1. Utilizar fragmentos en el desarrollo de interfaces de usuario.
+2. Conocer los componentes de la arquitectura de Android y aplicar el modelo MVVM a los diseños.
+3. Ofrecer persistencia a las aplicaciones mediante el componente de arquitectura Room.
+4. Acceder a los recursos del sistema gestionando los permisos de forma adecuada.
+
+### Índice de contenidos
+
+| Punto | Contenido | Apuntes |
+|------|-----------|---------|
+| **1** | **La plantilla Basic Activity** | |
+| 1.1 | La plantilla de actividad básica: organización de la Basic Activity · la actividad principal | [01-1-plantilla-actividad-basica.md](UT03/01-1-plantilla-actividad-basica.md) |
+| 1.2 | Navegación: fragmentos · navegación y fragmentos en la plantilla Basic Activity · el grafo de navegación | [01-2-navegacion.md](UT03/01-2-navegacion.md) |
+| **2** | **Componentes de la arquitectura Android y MVVM** | *Próximamente* |
+| **3** | **El componente Room** | *Próximamente* |
+| **4** | **Acceso a recursos del sistema** | *Próximamente* |
+
+### Estructura del repositorio
+
+```
+AprendeAndroid2/
+├── README.md
+├── UT02/
+│   └── ...
+└── UT03/
+    ├── 01-1-plantilla-actividad-basica.md
+    ├── 01-2-navegacion.md
+    └── img/
+        ├── basic-activity-estructura.jpg
+        ├── basic-activity-ficheros.jpg
+        └── grafo-navegacion.jpg
+```
+
+> **Requisitos:** Android Studio (versión estable actual), Kotlin y el sistema de vistas basado en **XML** (no Jetpack Compose). Los proyectos de esta unidad parten de la plantilla **Basic Views Activity**.
+
+---
+
+## 🔗 Enlaces web · UT03
+
+En esta sección encontrarás aquellos enlaces de interés necesarios para ampliar e investigar los contenidos de la unidad.
+
+### 1. La plantilla Basic Activity
+
+- **Navigation.** Documentación sobre el componente Navigation. (developer.android.com)
+  https://developer.android.com/guide/navigation?hl=es-419
+- **Cómo comenzar a usar el componente Navigation.** Guía sobre el uso de este componente. (developer.android.com)
+  https://developer.android.com/guide/navigation/get-started?hl=es-419
+- **Cómo configurar la barra de la app.** Documentación sobre la configuración de la barra de la aplicación. (developer.android.com)
+  https://developer.android.com/develop/ui/views/components/appbar/setting-up?hl=es-419
+- **AppBarConfiguration.** Documentación oficial de Android sobre este componente (en inglés). (developer.android.com)
+  https://developer.android.com/reference/androidx/navigation/ui/AppBarConfiguration
+- **NavigationUI.** Referencia en la documentación de Android sobre el componente NavigationUI (en inglés). (developer.android.com)
+  https://developer.android.com/reference/androidx/navigation/ui/NavigationUI
+- **Cómo actualizar los componentes de IU con NavigationUI.** Guía sobre la actualización de componentes de la interfaz con el componente NavigationUI. (developer.android.com)
+  https://developer.android.com/guide/navigation/integrations/ui?hl=es
+- **Fragmentos.** Documentación oficial sobre fragmentos y ciclo de vida. (developer.android.com)
+  https://developer.android.com/guide/fragments?hl=es-419
+- **Cómo pasar datos entre destinos.** Documentación oficial acerca del paso de argumentos entre diferentes fragmentos. (developer.android.com)
+  https://developer.android.com/guide/navigation/use-graph/pass-data?hl=es-419
+
+### 2. Componentes de la arquitectura Android y MVVM
+
+- **Guía de arquitectura de apps.** Documentación sobre las prácticas y la arquitectura recomendada para aplicaciones Android. (developer.android.com)
+  https://developer.android.com/topic/architecture?hl=es-419
+- **Cómo controlar ciclos de vida con componentes optimizados para ciclos de vida.** Documentación sobre el componente de arquitectura de Android Lifecycle. (developer.android.com)
+  https://developer.android.com/topic/libraries/architecture/lifecycle?hl=es-419
+- **LiveData.** Documentación de Android sobre el componente de arquitectura LiveData. (developer.android.com)
+  https://developer.android.com/topic/libraries/architecture/livedata?hl=es-419
+- **ViewModel.** Documentación de Android sobre el componente de arquitectura ViewModel. (developer.android.com)
+  https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419
+- **Cómo almacenar datos en ViewModel.** Interesante Codelab de Google para profundizar en el almacenamiento y la recuperación de datos en un ViewModel. (developer.android.com)
+  https://developer.android.com/codelabs/basic-android-kotlin-training-viewmodel?hl=es-419#0
+- **SAM Conversions.** Documentación oficial de Kotlin acerca de las conversiones SAM (en inglés). (kotlinlang.org)
+  https://kotlinlang.org/docs/java-interop.html#sam-conversions
+
+### 3. El componente Room
+
+- **Biblioteca de persistencia Room.** Documentación de Android sobre el componente de arquitectura Room. (developer.android.com)
+  https://developer.android.com/training/data-storage/room?hl=es-419
+- **Cómo definir datos con entidades Room.** Documentación oficial sobre la definición de entidades en Room. (developer.android.com)
+  https://developer.android.com/training/data-storage/room/defining-data?hl=es-419
+- **Cómo acceder a los datos con DAO de Room.** Documentación oficial de Android sobre los DAO. (developer.android.com)
+  https://developer.android.com/training/data-storage/room/accessing-data?hl=es-419#kotlin
+- **Cómo migrar bases de datos de Room.** Documentación oficial de Android sobre la migración entre dos versiones de la base de datos de Room. (developer.android.com)
+  https://developer.android.com/training/data-storage/room/migrating-db-versions?hl=es-419
+- **Corrutinas de Kotlin en Android.** Documentación oficial de Android acerca de las corrutinas. (developer.android.com)
+  https://developer.android.com/kotlin/coroutines?hl=es-419
+- **Coroutines Basics.** Documentación oficial de Kotlin acerca de las corrutinas (en inglés). (kotlinlang.org)
+  https://kotlinlang.org/docs/coroutines-basics.html
+- **Cómo depurar tu base de datos con el Inspector de bases de datos.** Documentación sobre depuración de la base de datos mediante el inspector de aplicaciones de Android Studio. (developer.android.com)
+  https://developer.android.com/studio/inspect/database?hl=es-419
+
+### 4. Acceso a recursos del sistema
+
+- **Intents comunes.** Documentación sobre Intents de uso general en Android. (developer.android.com)
+  https://developer.android.com/guide/components/intents-common?hl=es-419
+- **Cómo obtener resultados de una actividad.** Guía de la documentación oficial de Android sobre obtención de resultados de una actividad. (developer.android.com)
+  https://developer.android.com/training/basics/intents/result?hl=es-419
+- **Cómo acceder a documentos y otros archivos desde el almacenamiento compartido.** Guía oficial de Android sobre el acceso a documentos mediante proveedores de contenidos. (developer.android.com)
+  https://developer.android.com/training/data-storage/shared/documents-files?hl=es-419
+- **Descripción general del almacenamiento de archivos y datos.** Guía de la documentación oficial de desarrolladores de Android sobre el almacenamiento de información en el dispositivo. (developer.android.com)
+  https://developer.android.com/training/data-storage?hl=es-419
 
 > 💡 Si alguna página no está disponible en español, cambia `?hl=es-419` por `?hl=es` o elimínalo para ver la versión original en inglés, que suele estar más actualizada.
