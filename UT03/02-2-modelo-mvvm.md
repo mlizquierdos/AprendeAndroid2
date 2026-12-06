@@ -739,4 +739,4 @@ Amplía el proyecto **MisTareas**:
 
 ---
 
-⬅️ [2.1 Componentes de la arquitectura Android](02-1-componentes-arquitectura.md) · 🏠 [Índice](../README.md)
+⬅️ [2.1 Componentes de la arquitectura Android](02-1-componentes-arquitectura.md) · 🏠 [Índice](../README.md) · ➡️ [3.1 SQLite y Room](03-1-sqlite-y-room.md)
