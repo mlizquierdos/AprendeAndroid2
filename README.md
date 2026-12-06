@@ -176,7 +176,7 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
 | 1.2 | Navegación: fragmentos · navegación y fragmentos en la plantilla Basic Activity · el grafo de navegación | [01-2-navegacion.md](UT03/01-2-navegacion.md) |
 | **2** | **Componentes de la arquitectura Android y MVVM** | |
 | 2.1 | Componentes de la arquitectura Android: principios de la arquitectura de aplicaciones Android · componentes de la arquitectura (Lifecycle, LiveData, ViewModel) | [02-1-componentes-arquitectura.md](UT03/02-1-componentes-arquitectura.md) |
-| 2.2 | El modelo MVVM: ejemplo completo MisTareas | [02-2-modelo-mvvm.md](UT03/02-2-modelo-mvvm.md) |
+| 2.2 | El modelo MVVM: ejemplo completo MisTareas · el patrón observable. Implementación de los LiveData | [02-2-modelo-mvvm.md](UT03/02-2-modelo-mvvm.md) |
 | **3** | **El componente Room** | *Próximamente* |
 | **4** | **Acceso a recursos del sistema** | *Próximamente* |
 
@@ -192,6 +192,8 @@ AprendeAndroid2/
     ├── 01-2-navegacion.md
     ├── 02-1-componentes-arquitectura.md
     ├── 02-2-modelo-mvvm.md
+    ├── soluciones/
+    │   └── (soluciones de las autoevaluaciones de cada apartado)
     └── img/
         ├── basic-activity-estructura.jpg
         ├── basic-activity-ficheros.jpg

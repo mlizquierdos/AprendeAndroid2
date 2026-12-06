@@ -207,6 +207,8 @@ En el día a día no solemos escribir observadores propios: lo importante es que
 
 `LiveData` es una clase que **contiene un dato y avisa a sus observadores cuando cambia**. Su característica clave es que **respeta el ciclo de vida**: solo avisa a los observadores que están activos (en estado `STARTED` o `RESUMED`) y **los elimina solo** cuando su ciclo de vida llega a `DESTROYED`.
 
+> 💡 `LiveData` es una implementación del **patrón Observador**. En el apartado 2.2 veremos en qué consiste este patrón y las distintas formas de implementar `LiveData`.
+
 Ventajas:
 
 - **La interfaz siempre está al día**: en lugar de actualizar las vistas "a mano" cada vez que cambia un dato, las vistas observan el dato y se actualizan solas.
