@@ -174,7 +174,9 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
 | **1** | **La plantilla Basic Activity** | |
 | 1.1 | La plantilla de actividad básica: organización de la Basic Activity · la actividad principal | [01-1-plantilla-actividad-basica.md](UT03/01-1-plantilla-actividad-basica.md) |
 | 1.2 | Navegación: fragmentos · navegación y fragmentos en la plantilla Basic Activity · el grafo de navegación | [01-2-navegacion.md](UT03/01-2-navegacion.md) |
-| **2** | **Componentes de la arquitectura Android y MVVM** | *Próximamente* |
+| **2** | **Componentes de la arquitectura Android y MVVM** | |
+| 2.1 | Componentes de la arquitectura Android: principios de la arquitectura de aplicaciones Android · componentes de la arquitectura (Lifecycle, LiveData, ViewModel) | [02-1-componentes-arquitectura.md](UT03/02-1-componentes-arquitectura.md) |
+| 2.2 | El modelo MVVM: ejemplo completo MisTareas | [02-2-modelo-mvvm.md](UT03/02-2-modelo-mvvm.md) |
 | **3** | **El componente Room** | *Próximamente* |
 | **4** | **Acceso a recursos del sistema** | *Próximamente* |
 
@@ -188,10 +190,13 @@ AprendeAndroid2/
 └── UT03/
     ├── 01-1-plantilla-actividad-basica.md
     ├── 01-2-navegacion.md
+    ├── 02-1-componentes-arquitectura.md
+    ├── 02-2-modelo-mvvm.md
     └── img/
         ├── basic-activity-estructura.jpg
         ├── basic-activity-ficheros.jpg
-        └── grafo-navegacion.jpg
+        ├── grafo-navegacion.jpg
+        └── mvvm-componentes.jpg
 ```
 
 > **Requisitos:** Android Studio (versión estable actual), Kotlin y el sistema de vistas basado en **XML** (no Jetpack Compose). Los proyectos de esta unidad parten de la plantilla **Basic Views Activity**.

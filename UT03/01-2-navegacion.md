@@ -406,4 +406,4 @@ Localiza el `NavHostFragment` con `supportFragmentManager.findFragmentById(...)`
 
 ---
 
-[⬅️ 1.1 La plantilla de actividad básica](01-1-plantilla-actividad-basica.md) · [Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores)
+[⬅️ 1.1 La plantilla de actividad básica](01-1-plantilla-actividad-basica.md) · [Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores) · [2.1 Componentes de la arquitectura Android ➡️](02-1-componentes-arquitectura.md)
