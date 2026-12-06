@@ -177,7 +177,13 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
 | **2** | **Componentes de la arquitectura Android y MVVM** | |
 | 2.1 | Componentes de la arquitectura Android: principios de la arquitectura de aplicaciones Android · componentes de la arquitectura (Lifecycle, LiveData, ViewModel) | [02-1-componentes-arquitectura.md](UT03/02-1-componentes-arquitectura.md) |
 | 2.2 | El modelo MVVM: ejemplo completo MisTareas · el patrón observable. Implementación de los LiveData | [02-2-modelo-mvvm.md](UT03/02-2-modelo-mvvm.md) |
-| **3** | **El componente Room** | *Próximamente* |
+| **3** | **El componente Room** | |
+| 3.1 | SQLite y Room: opciones de persistencia · SQLite · Room y sus componentes · configuración con KSP | [03-1-sqlite-y-room.md](UT03/03-1-sqlite-y-room.md) |
+| 3.2 | Entidades: claves primarias · columnas · tipos y convertidores · relaciones | [03-2-entidades.md](UT03/03-2-entidades.md) |
+| 3.3 | Objetos de acceso a datos (DAO): métodos de conveniencia · consultas · tipos de retorno | [03-3-dao.md](UT03/03-3-dao.md) |
+| 3.4 | Creación de la base de datos: Singleton · acceso a la base de datos · Database Inspector · migraciones | [03-4-creacion-base-datos.md](UT03/03-4-creacion-base-datos.md) |
+| 3.5 | Corrutinas: scope (CoroutineScope) · builders · dispatchers y withContext | [03-5-corrutinas.md](UT03/03-5-corrutinas.md) |
+| 3.6 | Acceso asíncrono a la base de datos: MisTareas con Room | [03-6-acceso-asincrono.md](UT03/03-6-acceso-asincrono.md) |
 | **4** | **Acceso a recursos del sistema** | *Próximamente* |
 
 ### Estructura del repositorio
@@ -192,13 +198,20 @@ AprendeAndroid2/
     ├── 01-2-navegacion.md
     ├── 02-1-componentes-arquitectura.md
     ├── 02-2-modelo-mvvm.md
+    ├── 03-1-sqlite-y-room.md
+    ├── 03-2-entidades.md
+    ├── 03-3-dao.md
+    ├── 03-4-creacion-base-datos.md
+    ├── 03-5-corrutinas.md
+    ├── 03-6-acceso-asincrono.md
     ├── soluciones/
     │   └── (soluciones de las autoevaluaciones de cada apartado)
     └── img/
         ├── basic-activity-estructura.jpg
         ├── basic-activity-ficheros.jpg
         ├── grafo-navegacion.jpg
-        └── mvvm-componentes.jpg
+        ├── mvvm-componentes.jpg
+        └── room-arquitectura.jpg
 ```
 
 > **Requisitos:** Android Studio (versión estable actual), Kotlin y el sistema de vistas basado en **XML** (no Jetpack Compose). Los proyectos de esta unidad parten de la plantilla **Basic Views Activity**.
