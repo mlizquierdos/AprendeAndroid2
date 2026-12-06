@@ -1,7 +1,18 @@
 # 1.1 La plantilla de actividad básica
 
-> **UT03 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
-> Punto 1 · La plantilla Basic Activity
+> **Unidad 3 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
+> Módulo: Programación multimedia y dispositivos móviles (2º DAM)
+
+## Objetivos
+
+Al terminar este apartado deberías ser capaz de:
+
+- Crear un proyecto a partir de la plantilla *Basic Views Activity* e identificar los ficheros que genera.
+- Explicar la estructura de `activity_main.xml`: `CoordinatorLayout`, `AppBarLayout` con `MaterialToolbar`, `<include>` y `FloatingActionButton`.
+- Interpretar el código de `MainActivity`: View Binding, barra de acción, navegación, FAB y menú de opciones.
+- Personalizar la barra, el botón flotante y el menú de la plantilla.
+
+---
 
 Hasta ahora hemos creado nuestras apps a partir de la plantilla **Empty Views Activity**: una actividad vacía, con su layout, en la que añadíamos nosotros todo lo demás. Cuando la app tenía varias pantallas, creábamos varias actividades y las comunicábamos con **Intents**.
 
@@ -15,7 +26,7 @@ Lo más interesante de esta plantilla no es su aspecto, sino lo que esconde: nos
 
 ---
 
-## Crear un proyecto con la plantilla
+## 1. Crear un proyecto con la plantilla
 
 1. En Android Studio, **File › New › New Project…**
 2. En la pestaña **Phone and Tablet**, elige **Basic Views Activity**.
@@ -28,9 +39,9 @@ Si ejecutas la app sin tocar nada verás una pantalla con una barra superior, un
 
 ---
 
-## Organización de la Basic Activity
+## 2. Organización de la Basic Activity
 
-### Ficheros que genera la plantilla
+### 2.1 Ficheros que genera la plantilla
 
 A diferencia de la Empty Views Activity, la plantilla genera bastantes ficheros. Conviene localizarlos todos antes de empezar:
 
@@ -52,7 +63,7 @@ La siguiente imagen muestra cómo encajan los ficheros de diseño entre sí: `ac
 
 En este apartado nos centramos en la parte izquierda de la imagen (`activity_main.xml`). La parte derecha (contenido, grafo y fragmentos) la estudiaremos en el apartado 1.2.
 
-### El layout `activity_main.xml`
+### 2.2 El layout `activity_main.xml`
 
 Es el diseño de la actividad, y en él se reconocen los tres componentes de la plantilla:
 
@@ -131,7 +142,7 @@ Su icono se indica con `app:srcCompat`. La plantilla usa un icono del *stock* de
 
 ---
 
-## La actividad principal
+## 3. La actividad principal
 
 `MainActivity.kt` es la actividad que carga el layout anterior y pone en marcha sus componentes. Este es su código, actualizado a la forma recomendada hoy:
 
@@ -209,7 +220,7 @@ Buena parte de este código ya lo conoces de la UT02. Repasémoslo por bloques:
 
 > 📌 **Idea clave.** En la Basic Activity, la actividad apenas tiene lógica propia: monta la "carcasa" (barra, menú, FAB) y **delega el contenido en los fragmentos**. Es justo lo contrario de lo que hacíamos en la UT02, donde cada pantalla era una actividad.
 
-### Dependencias que añade la plantilla
+### 3.1 Dependencias que añade la plantilla
 
 Para que todo esto funcione, la plantilla añade al `build.gradle.kts` del módulo las bibliotecas de **Material Design** y del componente **Navigation**:
 
@@ -226,7 +237,7 @@ Las versiones concretas están en el catálogo `gradle/libs.versions.toml`. No t
 
 ---
 
-## ✍️ Para practicar
+## 4. Practica
 
 Crea un proyecto nuevo **MiBasicActivity** con la plantilla *Basic Views Activity* y haz lo siguiente:
 
@@ -238,64 +249,23 @@ Crea un proyecto nuevo **MiBasicActivity** con la plantilla *Basic Views Activit
 
 ---
 
-## ✅ Autoevaluación
+## 5. Autoevaluación
 
-**1. ¿Qué tres componentes visibles aporta la plantilla Basic Activity respecto a la Empty Views Activity?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Una barra de la aplicación (`AppBarLayout` con una `MaterialToolbar`), un botón de acción flotante (`FloatingActionButton`) y un contenido principal separado en otro fichero (`content_main.xml`) donde se muestran los fragmentos.
-</details>
-
-**2. ¿Por qué la raíz de `activity_main.xml` es un `CoordinatorLayout` y no un `ConstraintLayout`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque `CoordinatorLayout` coordina el comportamiento de sus hijos: por ejemplo, desplaza el FAB cuando aparece una *Snackbar* o permite que la barra reaccione al scroll del contenido.
-</details>
-
-**3. ¿Qué hace la etiqueta `<include layout="@layout/content_main" />`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Inserta en ese punto el contenido del layout `content_main.xml`, como si estuviera escrito ahí. Sirve para separar la estructura general de la pantalla del contenido principal.
-</details>
-
-**4. ¿Para qué sirve `setSupportActionBar(binding.toolbar)`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Para que la `MaterialToolbar` definida en el layout actúe como barra de acción de la actividad: en ella se mostrarán el título, el menú de opciones y la flecha *Up*. La plantilla usa un tema sin barra (`NoActionBar`) precisamente para poner la suya propia.
-</details>
-
-**5. ¿Qué atributo del `FloatingActionButton` indica su icono, y qué icono trae por defecto?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-`app:srcCompat`. Por defecto es `@android:drawable/ic_dialog_email`, un icono de sobre del *stock* de Android.
-</details>
-
-**6. ¿Qué método de `MainActivity` se ejecuta al pulsar la flecha de volver de la barra, y qué hace?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-`onSupportNavigateUp()`. Pide al `NavController` que vuelva al destino anterior con `navigateUp(appBarConfiguration)`; si no puede, aplica el comportamiento por defecto.
-</details>
+1. ¿Qué tres componentes visibles aporta la plantilla Basic Activity respecto a la Empty Views Activity?
+2. ¿Por qué la raíz de `activity_main.xml` es un `CoordinatorLayout` y no un `ConstraintLayout`?
+3. ¿Qué hace la etiqueta `<include layout="@layout/content_main" />`?
+4. ¿Para qué sirve `setSupportActionBar(binding.toolbar)`?
+5. ¿Qué atributo del `FloatingActionButton` indica su icono, y qué icono trae por defecto?
+6. ¿Qué método de `MainActivity` se ejecuta al pulsar la flecha de volver de la barra, y qué hace?
 
 ---
 
-## 📚 Para saber más
+## 📚 Para saber más (documentación oficial)
 
-- [Cómo configurar la barra de la app](https://developer.android.com/develop/ui/views/components/appbar/setting-up?hl=es-419) (developer.android.com)
-- [AppBarConfiguration](https://developer.android.com/reference/androidx/navigation/ui/AppBarConfiguration) (developer.android.com, en inglés)
-- [Material Design. Primeros pasos con Material Components para Android](https://material.io/develop/android/docs/getting-started) (material.io, en inglés)
+- [Cómo configurar la barra de la app](https://developer.android.com/develop/ui/views/components/appbar/setting-up?hl=es-419) · Cómo añadir una `Toolbar` como barra de la app y configurarla.
+- [AppBarConfiguration](https://developer.android.com/reference/androidx/navigation/ui/AppBarConfiguration) · Destinos de nivel superior y comportamiento del botón *Up*.
+- [Material Design. Primeros pasos con Material Components para Android](https://material.io/develop/android/docs/getting-started) · Configuración de Material Components y sus vistas (`MaterialToolbar`, `FloatingActionButton`…).
 
 ---
 
-[⬅️ Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores) · [1.2 Navegación ➡️](01-2-navegacion.md)
+🏠 [Índice](../README.md) · ➡️ [1.2 Navegación](01-2-navegacion.md)

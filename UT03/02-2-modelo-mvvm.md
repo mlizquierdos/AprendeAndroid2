@@ -1,13 +1,25 @@
 # 2.2 El modelo MVVM
 
-> **UT03 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
-> Punto 2 · Componentes de la arquitectura Android y MVVM
+> **Unidad 3 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
+> Módulo: Programación multimedia y dispositivos móviles (2º DAM)
+
+## Objetivos
+
+Al terminar este apartado deberías ser capaz de:
+
+- Identificar los componentes del patrón MVVM y la responsabilidad de cada uno.
+- Implementar un repositorio que actúe como fuente única de verdad.
+- Crear un ViewModel que exponga estado observable, incluido estado derivado con `map`.
+- Compartir un ViewModel entre varios fragmentos de una misma actividad.
+- Seguir el recorrido de un evento y del estado a través de las capas de la app.
+
+---
 
 En el apartado anterior vimos los principios de la arquitectura recomendada y los componentes Lifecycle, LiveData y ViewModel. Ahora los juntamos en un patrón completo: **MVVM, Modelo-Vista-ViewModel**, y lo aplicamos a una app construida sobre la plantilla **Basic Activity** del punto 1.
 
 ---
 
-## Los tres componentes de MVVM
+## 1. Los tres componentes de MVVM
 
 La siguiente imagen resume el patrón: qué hace cada componente (izquierda) y cómo se relacionan (derecha).
 
@@ -34,7 +46,7 @@ La diferencia fundamental con MVP está en la **dirección de las dependencias**
 
 Gracias a eso, cuando el sistema destruye y recrea la vista, el ViewModel no se entera ni le importa: la vista nueva se suscribe de nuevo y recibe el último estado.
 
-### El repositorio
+### 1.1 El repositorio
 
 El **repositorio** (patrón *Repository*) es la puerta de entrada a los datos. El ViewModel no sabe si los datos vienen de memoria, de una base de datos o de internet: solo habla con el repositorio.
 
@@ -42,7 +54,7 @@ Esto tiene una consecuencia muy práctica, que aprovecharemos en el punto 3: **p
 
 ---
 
-## Ejemplo completo: MisTareas
+## 2. Ejemplo completo: MisTareas
 
 Vamos a construir una lista de tareas sencilla:
 
@@ -52,7 +64,7 @@ Vamos a construir una lista de tareas sencilla:
 
 Las dos pantallas **comparten los datos** a través de un ViewModel común.
 
-### 0. Preparar el proyecto
+### 2.1 Preparar el proyecto
 
 1. Crea un proyecto **MisTareas** con la plantilla *Basic Views Activity* (paquete `com.example.mistareas`).
 2. Añade las dependencias de ViewModel, LiveData, `activity-ktx` y `fragment-ktx` del apartado 2.1 y sincroniza.
@@ -73,7 +85,7 @@ com.example.mistareas
 
 > 💡 Si mueves `FirstFragment` y `SecondFragment` al paquete `ui` con **Refactor › Move**, Android Studio actualiza también el atributo `android:name` del grafo de navegación. Si los mueves arrastrando a mano, revísalo.
 
-### 1. Modelo: la clase de datos
+### 2.2 Modelo: la clase de datos
 
 ```kotlin
 // data/Tarea.kt
@@ -86,7 +98,7 @@ data class Tarea(
 
 Es una `data class` **inmutable** (todas sus propiedades son `val`). Para "modificar" una tarea crearemos una copia con `copy()`. Trabajar con datos inmutables evita que alguien cambie una tarea sin pasar por su propietario.
 
-### 2. Modelo: el repositorio
+### 2.3 Modelo: el repositorio
 
 ```kotlin
 // data/TareaRepository.kt
@@ -119,7 +131,7 @@ Puntos a destacar:
 
 > 📌 Este repositorio guarda los datos **en memoria**: sobreviven al giro de pantalla, pero se pierden al cerrar la app. En el punto 3 lo cambiaremos por Room **sin tocar el resto de clases**.
 
-### 3. ViewModel
+### 2.4 ViewModel
 
 ```kotlin
 // ui/TareaViewModel.kt
@@ -152,7 +164,7 @@ class TareaViewModel : ViewModel() {
 - **`tareas.map { ... }`** (función de `androidx.lifecycle`) crea un **`LiveData` derivado**: cada vez que cambia `tareas`, se recalcula `pendientes`. Así la vista no tiene que contar nada: solo muestra lo que recibe.
 - La **validación** (título vacío) está en el ViewModel, no en el fragmento: es lógica, no interfaz. El método devuelve `true` o `false` para que la vista sepa si debe mostrar un error.
 
-### 4. Vista: el layout de cada tarea y el adaptador
+### 2.5 Vista: el layout de cada tarea y el adaptador
 
 `res/layout/item_tarea.xml`:
 
@@ -222,7 +234,7 @@ class TareaAdapter(
 
 > 💡 `notifyDataSetChanged()` redibuja toda la lista. Es suficiente para este ejemplo; en los enlaces web de la UT02 (punto 5) tienes `ListAdapter` y `DiffUtil`, que solo redibujan los elementos que cambian.
 
-### 5. Vista: la pantalla principal
+### 2.6 Vista: la pantalla principal
 
 `res/layout/fragment_first.xml`:
 
@@ -306,7 +318,7 @@ class FirstFragment : Fragment() {
 
 Fíjate en lo que **no** hace este fragmento: no guarda la lista, no cuenta las pendientes, no decide si una tarea está hecha. Solo **conecta** el RecyclerView con el ViewModel en ambos sentidos.
 
-### 6. Vista: la pantalla de alta
+### 2.7 Vista: la pantalla de alta
 
 `res/layout/fragment_second.xml`: un `EditText` (`etTitulo`, con `android:hint="Título de la tarea"`) y un `Button` (`btnGuardar`) en un `ConstraintLayout` o `LinearLayout` vertical.
 
@@ -346,7 +358,7 @@ class SecondFragment : Fragment() {
 
 `SecondFragment` **no le pasa la tarea nueva a `FirstFragment`**: la añade al ViewModel compartido, el ViewModel la entrega al repositorio, el repositorio actualiza su `LiveData`… y `FirstFragment`, que está observando, se entera solo al volver. Es el flujo unidireccional en acción.
 
-### 7. La actividad: el FAB
+### 2.8 La actividad: el FAB
 
 En `MainActivity`, además de lo que ya traía la plantilla (apartado 1.1), el FAB navega a la pantalla de alta y solo se muestra en la lista:
 
@@ -365,7 +377,7 @@ navController.addOnDestinationChangedListener { _, destino, _ ->
 
 Por último, en `strings.xml`, cambia los títulos de los destinos (`first_fragment_label` y `second_fragment_label`) por **Mis tareas** y **Nueva tarea**, y elimina de `fragment_first.xml` y `fragment_second.xml` el texto y los botones que traía la plantilla (y su código en los fragmentos).
 
-### 8. Pruébalo
+### 2.9 Pruébalo
 
 1. Añade tres o cuatro tareas y marca alguna como hecha: el contador de pendientes se actualiza solo.
 2. **Gira el dispositivo** en cualquiera de las dos pantallas: no se pierde nada.
@@ -373,7 +385,7 @@ Por último, en `strings.xml`, cambia los títulos de los destinos (`first_fragm
 
 ---
 
-## Recorrido de un evento por las capas
+## 3. Recorrido de un evento por las capas
 
 Repasemos qué ocurre cuando el usuario toca una tarea:
 
@@ -398,7 +410,7 @@ Los **eventos** bajan por las flechas continuas (Vista → ViewModel → Reposit
 
 ---
 
-## Ventajas de MVVM
+## 4. Ventajas de MVVM
 
 | Ventaja | Por qué |
 |---------|---------|
@@ -413,7 +425,7 @@ Los **eventos** bajan por las flechas continuas (Vista → ViewModel → Reposit
 
 ---
 
-## ✍️ Para practicar
+## 5. Practica
 
 Amplía el proyecto **MisTareas**:
 
@@ -426,83 +438,26 @@ Amplía el proyecto **MisTareas**:
 
 ---
 
-## ✅ Autoevaluación
+## 6. Autoevaluación
 
-**1. Indica qué componente de MVVM es cada clase de MisTareas: `Tarea`, `TareaRepository`, `TareaViewModel`, `FirstFragment`, `item_tarea.xml`.**
-
-<details>
-<summary>Ver respuesta</summary>
-
-- Modelo: `Tarea` y `TareaRepository`.
-- ViewModel: `TareaViewModel`.
-- Vista: `FirstFragment` e `item_tarea.xml` (también `TareaAdapter`, que forma parte de la interfaz).
-</details>
-
-**2. ¿Cuál es la diferencia fundamental entre un Presenter (MVP) y un ViewModel (MVVM)?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-El Presenter tiene una referencia a la vista y le ordena qué mostrar. El ViewModel no conoce la vista: publica su estado en `LiveData` y es la vista la que se suscribe. Por eso el ViewModel no se ve afectado cuando la vista se destruye y se recrea.
-</details>
-
-**3. ¿Para qué sirve el repositorio, si el ViewModel podría guardar directamente la lista de tareas?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Separa el origen de los datos del resto de la app. El ViewModel no sabe si los datos están en memoria, en una base de datos o en internet, así que se puede cambiar la fuente (por ejemplo, a Room) modificando solo el repositorio. Además, es la fuente única de verdad de los datos.
-</details>
-
-**4. ¿Por qué el repositorio asigna una lista nueva (`_tareas.value = ...`) en lugar de añadir el elemento a la lista existente?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque `LiveData` solo avisa a sus observadores cuando se asigna un valor nuevo. Si se modificara la lista por dentro, el valor seguiría siendo el mismo objeto y la interfaz no se actualizaría. Además, trabajar con datos inmutables evita modificaciones fuera del propietario.
-</details>
-
-**5. ¿Qué hace `by activityViewModels()` y por qué lo usamos en los dos fragmentos?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Obtiene un ViewModel cuyo propietario es la actividad que contiene el fragmento. Como los dos fragmentos están en la misma actividad, reciben la misma instancia y comparten los datos sin pasárselos entre ellos.
-</details>
-
-**6. ¿Qué es `pendientes` en `TareaViewModel` y por qué no se calcula en el fragmento?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Es un `LiveData` derivado de `tareas` mediante `map`: se recalcula automáticamente cada vez que cambia la lista. Se calcula en el ViewModel porque es lógica de la pantalla, no interfaz; el fragmento solo muestra el resultado.
-</details>
-
-**7. Tras añadir varias tareas, cierras la app desde *Recientes* y la vuelves a abrir. ¿Qué ocurre y por qué?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Las tareas han desaparecido. El repositorio guarda los datos en memoria, y al cerrar la app el proceso termina. El ViewModel protege frente a cambios de configuración, no frente al cierre de la app. Para conservarlos hace falta persistencia (Room).
-</details>
-
-**8. ¿Dónde debe ir la validación de que el título de una tarea no esté vacío? ¿Y el mensaje de error que ve el usuario?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-La validación, en el ViewModel, porque es lógica. Mostrar el mensaje de error (`etTitulo.error = ...`) corresponde a la vista, que actúa según el resultado que devuelve el ViewModel.
-</details>
+1. Indica qué componente de MVVM es cada clase de MisTareas: `Tarea`, `TareaRepository`, `TareaViewModel`, `FirstFragment`, `item_tarea.xml`.
+2. ¿Cuál es la diferencia fundamental entre un Presenter (MVP) y un ViewModel (MVVM)?
+3. ¿Para qué sirve el repositorio, si el ViewModel podría guardar directamente la lista de tareas?
+4. ¿Por qué el repositorio asigna una lista nueva (`_tareas.value = ...`) en lugar de añadir el elemento a la lista existente?
+5. ¿Qué hace `by activityViewModels()` y por qué lo usamos en los dos fragmentos?
+6. ¿Qué es `pendientes` en `TareaViewModel` y por qué no se calcula en el fragmento?
+7. Tras añadir varias tareas, cierras la app desde *Recientes* y la vuelves a abrir. ¿Qué ocurre y por qué?
+8. ¿Dónde debe ir la validación de que el título de una tarea no esté vacío? ¿Y el mensaje de error que ve el usuario?
 
 ---
 
-## 📚 Para saber más
+## 📚 Para saber más (documentación oficial)
 
-- [Guía de arquitectura de apps](https://developer.android.com/topic/architecture?hl=es-419) (developer.android.com)
-- [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419) (developer.android.com)
-- [Cómo almacenar datos en ViewModel](https://developer.android.com/codelabs/basic-android-kotlin-training-viewmodel?hl=es-419#0) (codelab de developer.android.com)
-- [Cómo pasar datos entre destinos](https://developer.android.com/guide/navigation/use-graph/pass-data?hl=es-419) (developer.android.com)
+- [Guía de arquitectura de apps](https://developer.android.com/topic/architecture?hl=es-419) · Principios, capas y prácticas recomendadas por Google.
+- [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419) · Ciclo de vida del ViewModel, su propietario y cómo obtenerlo.
+- [Cómo almacenar datos en ViewModel](https://developer.android.com/codelabs/basic-android-kotlin-training-viewmodel?hl=es-419#0) · Codelab práctico para guardar y recuperar datos en un ViewModel.
+- [Cómo pasar datos entre destinos](https://developer.android.com/guide/navigation/use-graph/pass-data?hl=es-419) · Argumentos de navegación para enviar datos de un fragmento a otro.
 
 ---
 
-[⬅️ 2.1 Componentes de la arquitectura Android](02-1-componentes-arquitectura.md) · [Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores)
+⬅️ [2.1 Componentes de la arquitectura Android](02-1-componentes-arquitectura.md) · 🏠 [Índice](../README.md)

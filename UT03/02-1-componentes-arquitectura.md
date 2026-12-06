@@ -1,7 +1,19 @@
 # 2.1 Componentes de la arquitectura Android
 
-> **UT03 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
-> Punto 2 · Componentes de la arquitectura Android y MVVM
+> **Unidad 3 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
+> Módulo: Programación multimedia y dispositivos móviles (2º DAM)
+
+## Objetivos
+
+Al terminar este apartado deberías ser capaz de:
+
+- Explicar por qué una app Android necesita una arquitectura que resista la destrucción y recreación de sus pantallas.
+- Comparar los patrones MVC y MVP y reconocer sus limitaciones en Android.
+- Enunciar los principios de la arquitectura recomendada: separación de responsabilidades, interfaz basada en modelos de datos, fuente única de verdad y flujo unidireccional.
+- Usar los componentes Lifecycle, LiveData y ViewModel en actividades y fragmentos.
+- Elegir el propietario de un ViewModel con `viewModels()` o `activityViewModels()`.
+
+---
 
 Para afrontar con éxito el desarrollo de una aplicación y facilitar su crecimiento es necesario dar una **organización coherente** a sus diferentes partes o componentes. Los **patrones de diseño arquitectónico** abordan precisamente este problema: describen cómo organizar los componentes de software, cómo interactúan entre ellos y qué restricciones de uso tienen.
 
@@ -15,11 +27,11 @@ Por tanto, a la organización de los componentes hay que sumar una exigencia: **
 
 ---
 
-## De dónde venimos: MVC y MVP
+## 1. De dónde venimos: MVC y MVP
 
 Hasta 2017 no había ninguna recomendación oficial de arquitectura para Android, así que cada desarrollador adoptaba el modelo que prefería. Los más habituales eran estos dos.
 
-### MVC · Modelo-Vista-Controlador
+### 1.1 MVC · Modelo-Vista-Controlador
 
 ```mermaid
 flowchart LR
@@ -34,7 +46,7 @@ flowchart LR
 
 En la adaptación a Android, **la vista y el controlador acababan en la misma actividad o fragmento**. Es exactamente lo que hemos hecho hasta ahora: en la UT02, `MainActivity` pintaba la interfaz, respondía a los clics, validaba datos, guardaba el estado… Funciona en apps pequeñas, pero la actividad crece sin control (las llamadas *Massive Activities*) y es muy difícil de probar.
 
-### MVP · Modelo-Vista-Presentador
+### 1.2 MVP · Modelo-Vista-Presentador
 
 ```mermaid
 flowchart LR
@@ -47,7 +59,7 @@ MVP **aligera la actividad**: extrae el trabajo del controlador a una nueva clas
 
 Su punto débil: el Presenter tiene una **referencia a la vista** para llamar a sus métodos. Si la actividad se destruye (por ejemplo, al girar la pantalla), el Presenter apunta a una vista que ya no existe, y hay que gestionarlo a mano para evitar errores y fugas de memoria.
 
-### Y llegó MVVM
+### 1.3 Y llegó MVVM
 
 En 2017 Google publicó la **Guía de arquitectura de apps** junto con un conjunto de bibliotecas, los **componentes de arquitectura de Android** (*Android Architecture Components*, AAC), hoy integrados en **Android Jetpack**. Con ellos se recomienda una nueva arquitectura: **MVVM, Modelo-Vista-ViewModel**, que estudiaremos en el apartado 2.2.
 
@@ -55,27 +67,27 @@ Antes de ver los componentes, veamos los **principios** en los que se basa esa r
 
 ---
 
-## Principios de la arquitectura de aplicaciones Android
+## 2. Principios de la arquitectura de aplicaciones Android
 
-### 1. Separación de responsabilidades
+### 2.1 Separación de responsabilidades
 
 Es el principio más importante: **cada clase debe tener una única responsabilidad**. Las actividades y los fragmentos solo deben contener la lógica de la **interfaz** y de la interacción con el sistema operativo; todo lo demás (lógica, datos) va en otras clases.
 
 Hay una razón práctica, propia de Android: **no controlamos el ciclo de vida de actividades y fragmentos**; lo controla el sistema. Cuanto menos dependa nuestro código de ellos, menos problemas tendremos cuando el sistema los destruya.
 
-### 2. Basar la interfaz en modelos de datos
+### 2.2 Basar la interfaz en modelos de datos
 
 La interfaz debe **construirse a partir de un modelo de datos** que sea independiente de las vistas y de los componentes de la app. Si los datos viven en el modelo (y no en las vistas), no se pierden cuando el sistema destruye la actividad, y la interfaz siempre puede reconstruirse a partir de ellos.
 
 Lo ideal es que ese modelo sea **persistente** (por ejemplo, una base de datos), para que los datos tampoco se pierdan si el sistema elimina el proceso o el usuario cierra la app. Lo conseguiremos con **Room** en el punto 3.
 
-### 3. Fuente única de verdad (*Single Source of Truth*)
+### 2.3 Fuente única de verdad (*Single Source of Truth*)
 
 Cada tipo de dato debe tener **un único propietario**, que es el único que puede modificarlo. El resto de la app solo puede **leerlo** (normalmente, observándolo) y **pedir** al propietario que lo cambie.
 
 Así se evitan incoherencias: no puede pasar que una pantalla muestre un dato y otra pantalla otro distinto.
 
-### 4. Flujo de datos unidireccional
+### 2.4 Flujo de datos unidireccional
 
 Relacionado con lo anterior: **el estado baja y los eventos suben**.
 
@@ -92,7 +104,7 @@ flowchart TB
 
 La interfaz **nunca modifica los datos directamente**: notifica lo que ha pasado y espera a recibir el nuevo estado.
 
-### Arquitectura recomendada: capas
+### 2.5 Arquitectura recomendada: capas
 
 Aplicando estos principios, la guía propone organizar la app en **capas**:
 
@@ -116,7 +128,7 @@ Room → SQLite
 
 ---
 
-## Componentes de la arquitectura
+## 3. Componentes de la arquitectura
 
 Los componentes de arquitectura son **bibliotecas de Jetpack** que nos ayudan a seguir estos principios. Los cuatro iniciales, y los que usaremos en esta unidad, son:
 
@@ -127,7 +139,7 @@ Los componentes de arquitectura son **bibliotecas de Jetpack** que nos ayudan a 
 | **ViewModel** | Guarda y gestiona los datos de la interfaz, **sobreviviendo a los cambios de configuración**. | Este apartado y 2.2 |
 | **Room** | Capa sobre SQLite para la **persistencia** de datos. | Punto 3 |
 
-### Dependencias
+### 3.1 Dependencias
 
 Para usarlos hay que añadir sus bibliotecas al proyecto. En el catálogo de versiones `gradle/libs.versions.toml`:
 
@@ -158,7 +170,7 @@ dependencies {
 
 > 💡 Sustituye `X.Y.Z` por la versión estable más reciente de cada biblioteca, que puedes consultar en la página de *versiones de Jetpack* de developer.android.com. Si el catálogo ya contiene alguna de estas entradas (algunas plantillas incluyen `lifecycle`), reutilízala. Tras editar los ficheros, pulsa **Sync Now**. Android Studio subraya las versiones desactualizadas y te ofrece actualizarlas.
 
-### Lifecycle
+### 3.2 Lifecycle
 
 Ya conoces el ciclo de vida de actividades y fragmentos. El componente **Lifecycle** convierte ese ciclo de vida en algo **que otras clases pueden observar**, sin tener que llamarlas a mano desde cada `onStart()`, `onStop()`, etc.
 
@@ -191,7 +203,7 @@ La actividad **no llama** a `ObservadorCiclo` en sus métodos del ciclo de vida:
 
 En el día a día no solemos escribir observadores propios: lo importante es que **LiveData y ViewModel se apoyan en Lifecycle** para hacer su trabajo automáticamente.
 
-### LiveData
+### 3.3 LiveData
 
 `LiveData` es una clase que **contiene un dato y avisa a sus observadores cuando cambia**. Su característica clave es que **respeta el ciclo de vida**: solo avisa a los observadores que están activos (en estado `STARTED` o `RESUMED`) y **los elimina solo** cuando su ciclo de vida llega a `DESTROYED`.
 
@@ -252,7 +264,7 @@ viewModel.contador.observe(this) { valor ->
 
 Kotlin realiza automáticamente esta **conversión SAM**: cuando un método espera una interfaz de un solo método, podemos pasarle una lambda. Y como la lambda es el último parámetro, puede ir fuera de los paréntesis. Es lo mismo que ya hacíamos con `setOnClickListener { ... }`.
 
-### ViewModel
+### 3.4 ViewModel
 
 Un **`ViewModel`** es una clase que **guarda y gestiona los datos de una pantalla**. Su gran ventaja es que **sobrevive a los cambios de configuración**: cuando el usuario gira el dispositivo, la actividad se destruye y se vuelve a crear, pero **el ViewModel es el mismo**, con sus datos intactos.
 
@@ -364,7 +376,7 @@ El último caso es especialmente útil con la plantilla Basic Activity: varios f
 
 ---
 
-## ✍️ Para practicar
+## 4. Practica
 
 Crea un proyecto nuevo **ContadorMVVM** con la plantilla *Empty Views Activity* y activa View Binding.
 
@@ -377,90 +389,28 @@ Crea un proyecto nuevo **ContadorMVVM** con la plantilla *Empty Views Activity* 
 
 ---
 
-## ✅ Autoevaluación
+## 5. Autoevaluación
 
-**1. ¿Por qué en Android no basta con organizar bien el código, como en una aplicación de escritorio?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque el sistema puede destruir y recrear actividades y fragmentos en cualquier momento (cambios de configuración como girar el dispositivo, falta de memoria, cambio entre apps). La arquitectura debe garantizar que los datos y el estado no se pierdan cuando eso ocurre.
-</details>
-
-**2. ¿Cuál es el principal problema de MVC en Android y cómo intenta resolverlo MVP?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-En MVC adaptado a Android, vista y controlador acaban en la misma actividad o fragmento, que crece sin control. MVP extrae la lógica a un Presenter, pero este guarda una referencia a la vista, lo que causa problemas cuando la actividad se destruye.
-</details>
-
-**3. Explica con tus palabras "fuente única de verdad" y "flujo de datos unidireccional".**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Fuente única de verdad: cada dato tiene un único propietario que es el único que puede modificarlo; los demás solo lo leen. Flujo unidireccional: el estado fluye desde los datos hacia la interfaz y los eventos del usuario viajan en sentido contrario, hacia quien puede modificar los datos.
-</details>
-
-**4. ¿Qué capas propone la guía de arquitectura y cuál es opcional?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Capa de interfaz (actividades, fragmentos, ViewModels), capa de datos (repositorios y fuentes de datos) y capa de dominio (casos de uso), que es opcional.
-</details>
-
-**5. ¿Qué diferencia hay entre `LiveData` y `MutableLiveData`? ¿Por qué se expone uno y se oculta el otro?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-`LiveData` es de solo lectura; `MutableLiveData` permite modificar el valor (`value` o `postValue`). El propietario guarda el `MutableLiveData` como privado y expone un `LiveData` público para que nadie más pueda modificar el dato (fuente única de verdad).
-</details>
-
-**6. ¿Con qué `LifecycleOwner` se observa un `LiveData` dentro de un fragmento y por qué?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Con `viewLifecycleOwner`, porque la vista del fragmento puede destruirse mientras el fragmento sigue vivo en la pila de retroceso. Así el observador queda ligado a la vista actual y se elimina cuando esta se destruye.
-</details>
-
-**7. Si giras el dispositivo, ¿se pierden los datos de un ViewModel? ¿Y si el sistema elimina el proceso?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Al girar el dispositivo, no: el ViewModel sobrevive a los cambios de configuración. Si el sistema elimina el proceso, sí, porque el ViewModel está en memoria. Para conservar los datos en ese caso hace falta persistencia (Room).
-</details>
-
-**8. ¿Por qué un ViewModel no debe guardar una referencia a una actividad o a una vista?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque el ViewModel vive más que la actividad. Si guardara una referencia a ella, mantendría en memoria una actividad (o una vista) ya destruida: una fuga de memoria.
-</details>
-
-**9. ¿Qué es una conversión SAM y dónde la usamos al trabajar con LiveData?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Es la conversión automática que hace Kotlin de una lambda en un objeto de una interfaz con un único método abstracto. La usamos al llamar a `observe(owner) { valor -> ... }`, donde la lambda se convierte en un `Observer`.
-</details>
+1. ¿Por qué en Android no basta con organizar bien el código, como en una aplicación de escritorio?
+2. ¿Cuál es el principal problema de MVC en Android y cómo intenta resolverlo MVP?
+3. Explica con tus palabras "fuente única de verdad" y "flujo de datos unidireccional".
+4. ¿Qué capas propone la guía de arquitectura y cuál es opcional?
+5. ¿Qué diferencia hay entre `LiveData` y `MutableLiveData`? ¿Por qué se expone uno y se oculta el otro?
+6. ¿Con qué `LifecycleOwner` se observa un `LiveData` dentro de un fragmento y por qué?
+7. Si giras el dispositivo, ¿se pierden los datos de un ViewModel? ¿Y si el sistema elimina el proceso?
+8. ¿Por qué un ViewModel no debe guardar una referencia a una actividad o a una vista?
+9. ¿Qué es una conversión SAM y dónde la usamos al trabajar con LiveData?
 
 ---
 
-## 📚 Para saber más
+## 📚 Para saber más (documentación oficial)
 
-- [Guía de arquitectura de apps](https://developer.android.com/topic/architecture?hl=es-419) (developer.android.com)
-- [Cómo controlar ciclos de vida con componentes optimizados para ciclos de vida](https://developer.android.com/topic/libraries/architecture/lifecycle?hl=es-419) (developer.android.com)
-- [LiveData](https://developer.android.com/topic/libraries/architecture/livedata?hl=es-419) (developer.android.com)
-- [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419) (developer.android.com)
-- [SAM Conversions](https://kotlinlang.org/docs/java-interop.html#sam-conversions) (kotlinlang.org, en inglés)
+- [Guía de arquitectura de apps](https://developer.android.com/topic/architecture?hl=es-419) · Principios, capas y prácticas recomendadas por Google.
+- [Cómo controlar ciclos de vida con componentes optimizados para ciclos de vida](https://developer.android.com/topic/libraries/architecture/lifecycle?hl=es-419) · `LifecycleOwner`, `LifecycleObserver` y los estados del ciclo de vida.
+- [LiveData](https://developer.android.com/topic/libraries/architecture/livedata?hl=es-419) · Cómo crear, observar y actualizar objetos `LiveData`.
+- [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel?hl=es-419) · Ciclo de vida del ViewModel, su propietario y cómo obtenerlo.
+- [SAM Conversions](https://kotlinlang.org/docs/java-interop.html#sam-conversions) · Por qué podemos pasar una lambda donde se espera una interfaz Java.
 
 ---
 
-[⬅️ 1.2 Navegación](01-2-navegacion.md) · [Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores) · [2.2 El modelo MVVM ➡️](02-2-modelo-mvvm.md)
+⬅️ [1.2 Navegación](01-2-navegacion.md) · 🏠 [Índice](../README.md) · ➡️ [2.2 El modelo MVVM](02-2-modelo-mvvm.md)

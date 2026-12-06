@@ -1,7 +1,19 @@
 # 1.2 Navegación
 
-> **UT03 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
-> Punto 1 · La plantilla Basic Activity
+> **Unidad 3 · Desarrollo de aplicaciones para dispositivos móviles. Persistencia, sensores**
+> Módulo: Programación multimedia y dispositivos móviles (2º DAM)
+
+## Objetivos
+
+Al terminar este apartado deberías ser capaz de:
+
+- Explicar qué es un fragmento y qué ventajas tiene frente a usar varias actividades.
+- Describir el ciclo de vida de un fragmento y usar View Binding correctamente en él.
+- Identificar los elementos del componente Navigation: grafo de navegación, `NavHostFragment` y `NavController`.
+- Crear destinos y acciones en el grafo de navegación y navegar entre fragmentos.
+- Controlar la pila de retroceso con `popBackStack()` y `popUpTo`.
+
+---
 
 En el apartado anterior vimos que la actividad de la plantilla solo monta la "carcasa" de la pantalla y deja el contenido a otros. Esos "otros" son los **fragmentos**, y el mecanismo que decide cuál se muestra en cada momento es el componente **Navigation**.
 
@@ -9,9 +21,9 @@ En la UT02, para pasar de una pantalla a otra creábamos **otra actividad** y la
 
 ---
 
-## Fragmentos
+## 1. Fragmentos
 
-### ¿Qué es un fragmento?
+### 1.1 ¿Qué es un fragmento?
 
 Un **fragmento** (`Fragment`) es una **porción reutilizable de la interfaz** con su propio layout, su propia lógica y su propio ciclo de vida. Podemos verlo como una "subactividad":
 
@@ -28,7 +40,7 @@ Ventajas frente a usar solo actividades:
 | Cambiar de pantalla es más costoso para el sistema. | Cambiar de fragmento es más ligero. |
 | Difícil adaptar la interfaz a tabletas. | Los fragmentos se combinan según el tamaño de pantalla. |
 
-### Ciclo de vida de un fragmento
+### 1.2 Ciclo de vida de un fragmento
 
 Como el fragmento vive dentro de una actividad, su ciclo de vida depende del de ella, pero tiene **más estados**, porque el fragmento y **su vista** se crean y se destruyen por separado:
 
@@ -46,7 +58,7 @@ Como el fragmento vive dentro de una actividad, su ciclo de vida depende del de 
 
 > 📌 **Idea clave.** Cuando navegamos a otro fragmento, el anterior se queda en la **pila de retroceso** (*back stack*): su **vista se destruye** (`onDestroyView`), pero el fragmento **sigue vivo**. Al volver, se crea una vista nueva (`onCreateView`). Por eso la vista y el fragmento tienen ciclos separados, y por eso el *binding* se gestiona como veremos a continuación.
 
-### Un fragmento con View Binding
+### 1.3 Un fragmento con View Binding
 
 Este es `FirstFragment.kt` tal como lo genera la plantilla:
 
@@ -92,7 +104,7 @@ El truco de las dos propiedades (`_binding` anulable y `binding` no anulable) es
 
 ---
 
-## Navegación y fragmentos en la plantilla Basic Activity
+## 2. Navegación y fragmentos en la plantilla Basic Activity
 
 Volvamos a la imagen del apartado anterior, ahora fijándonos en su parte derecha:
 
@@ -105,7 +117,7 @@ El recorrido es este:
 3. Ese contenedor usa el **grafo de navegación** `nav_graph.xml`.
 4. El grafo indica qué fragmento se muestra al empezar (`FirstFragment`) y a cuáles se puede ir desde él (`SecondFragment`).
 
-### Los tres elementos del componente Navigation
+### 2.1 Los tres elementos del componente Navigation
 
 | Elemento | Qué es | Dónde está en la plantilla |
 |----------|--------|----------------------------|
@@ -113,7 +125,7 @@ El recorrido es este:
 | **NavHost** | Contenedor vacío donde se van mostrando los destinos. Su implementación para fragmentos es `NavHostFragment`. | En `content_main.xml` |
 | **NavController** | Objeto que **gestiona la navegación**: cambia el fragmento que se ve en el NavHost y mantiene la pila de retroceso. | En la actividad, a partir del `NavHostFragment`; en un fragmento, con `findNavController()` |
 
-### El contenedor: `content_main.xml`
+### 2.2 El contenedor: `content_main.xml`
 
 ```xml
 <androidx.constraintlayout.widget.ConstraintLayout
@@ -159,7 +171,7 @@ Fíjate también en `app:layout_behavior="@string/appbar_scrolling_view_behavior
 >
 > Dentro de los **fragmentos** no hay problema: ahí `findNavController()` funciona siempre.
 
-### Navegar desde un fragmento
+### 2.3 Navegar desde un fragmento
 
 Dentro de un fragmento, el `NavController` se obtiene con `findNavController()` y se navega con `navigate()`, pasándole el **id de una acción** del grafo:
 
@@ -189,7 +201,7 @@ findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)
 
 Ya no indicamos la clase de destino en el código: solo **qué camino tomar**. El destino lo define el grafo.
 
-### La barra se actualiza sola
+### 2.4 La barra se actualiza sola
 
 Recuerda estas líneas de `MainActivity`:
 
@@ -210,9 +222,9 @@ Ejecuta la app y compruébalo: en la primera pantalla el título es *First Fragm
 
 ---
 
-## El grafo de navegación
+## 3. El grafo de navegación
 
-### El editor de navegación
+### 3.1 El editor de navegación
 
 Al abrir `res/navigation/nav_graph.xml`, Android Studio muestra el **editor de navegación**, con las tres vistas habituales (*Code*, *Split* y *Design*). En la vista *Design* se ve el grafo de la plantilla:
 
@@ -229,7 +241,7 @@ Desde este editor se puede:
 - **Cambiar el destino inicial**: seleccionar un destino y pulsar *Assign start destination* (icono de la casa).
 - **Editar atributos** (id, label, animaciones…) en el panel *Attributes*.
 
-### El grafo en XML
+### 3.2 El grafo en XML
 
 Esto es lo que hay detrás del diseño anterior:
 
@@ -278,7 +290,7 @@ Esto es lo que hay detrás del diseño anterior:
 
 El id de la acción es justo el que usamos en el código: `findNavController().navigate(R.id.action_FirstFragment_to_SecondFragment)`.
 
-### Cuidado con la pila de retroceso
+### 3.3 Cuidado con la pila de retroceso
 
 Hay un detalle de la plantilla que conviene entender. Si en `SecondFragment` pulsas **Previous**, se ejecuta la acción `action_SecondFragment_to_FirstFragment`, que **añade otro** `FirstFragment` a la pila. Tras ir y volver varias veces, la pila sería:
 
@@ -312,7 +324,7 @@ binding.buttonSecond.setOnClickListener {
 
 ---
 
-## ✍️ Para practicar
+## 4. Practica
 
 Sigue con el proyecto **MiBasicActivity** del apartado anterior:
 
@@ -325,85 +337,28 @@ Sigue con el proyecto **MiBasicActivity** del apartado anterior:
 
 ---
 
-## ✅ Autoevaluación
+## 5. Autoevaluación
 
-**1. ¿Puede un fragmento ejecutarse sin una actividad?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-No. Un fragmento siempre vive dentro de una actividad (o de otro fragmento), y su ciclo de vida depende del de ella.
-</details>
-
-**2. ¿En qué métodos del fragmento se infla el binding, se configuran las vistas y se libera el binding?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Se infla en `onCreateView()`, se configuran las vistas en `onViewCreated()` y se libera (`_binding = null`) en `onDestroyView()`.
-</details>
-
-**3. ¿Por qué hay que poner `_binding = null` en `onDestroyView()`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque al navegar a otro destino la vista del fragmento se destruye, pero el fragmento sigue vivo en la pila de retroceso. Si mantuviera la referencia al binding, conservaría en memoria una vista que ya no se usa (fuga de memoria).
-</details>
-
-**4. Relaciona cada elemento con su función: grafo de navegación, NavHostFragment, NavController.**
-
-<details>
-<summary>Ver respuesta</summary>
-
-- **Grafo de navegación:** define los destinos y las acciones entre ellos (el mapa).
-- **NavHostFragment:** contenedor donde se muestran los destinos (el hueco).
-- **NavController:** gestiona la navegación y la pila de retroceso (quien conduce).
-</details>
-
-**5. ¿Qué hace `app:defaultNavHost="true"`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Hace que el NavHost intercepte el botón Atrás del sistema, de modo que al pulsarlo se vuelve al destino anterior en lugar de cerrar la actividad.
-</details>
-
-**6. ¿Qué atributo del grafo indica la pantalla inicial y cuál el título que aparece en la barra?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-`app:startDestination` (en `<navigation>`) indica el destino inicial; `android:label` (en cada destino) es el título que muestra la barra cuando se usa `setupActionBarWithNavController`.
-</details>
-
-**7. En la plantilla, tras pulsar Next y Previous tres veces, ¿cuántas veces hay que pulsar Atrás para salir de la app? ¿Cómo se evita?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Siete: cada Next y cada Previous añaden un destino a la pila, que acaba con siete fragmentos. Se evita usando `popBackStack()` (o `navigateUp()`) en lugar de una acción hacia delante, o configurando la acción con `app:popUpTo` y `app:popUpToInclusive="true"`.
-</details>
-
-**8. Con un `FragmentContainerView` como contenedor, ¿cómo obtiene la actividad el `NavController`? ¿Por qué no usa `findNavController(R.id...)`?**
-
-<details>
-<summary>Ver respuesta</summary>
-
-Localiza el `NavHostFragment` con `supportFragmentManager.findFragmentById(...)` y toma su propiedad `navController`. El atajo `findNavController(R.id...)` de la actividad falla en `onCreate()` con `FragmentContainerView`, porque el fragmento aún no está listo y la app se cierra con un error.
-</details>
+1. ¿Puede un fragmento ejecutarse sin una actividad?
+2. ¿En qué métodos del fragmento se infla el binding, se configuran las vistas y se libera el binding?
+3. ¿Por qué hay que poner `_binding = null` en `onDestroyView()`?
+4. Relaciona cada elemento con su función: grafo de navegación, NavHostFragment, NavController.
+5. ¿Qué hace `app:defaultNavHost="true"`?
+6. ¿Qué atributo del grafo indica la pantalla inicial y cuál el título que aparece en la barra?
+7. En la plantilla, tras pulsar Next y Previous tres veces, ¿cuántas veces hay que pulsar Atrás para salir de la app? ¿Cómo se evita?
+8. Con un `FragmentContainerView` como contenedor, ¿cómo obtiene la actividad el `NavController`? ¿Por qué no usa `findNavController(R.id...)`?
 
 ---
 
-## 📚 Para saber más
+## 📚 Para saber más (documentación oficial)
 
-- [Navigation](https://developer.android.com/guide/navigation?hl=es-419) (developer.android.com)
-- [Cómo comenzar a usar el componente Navigation](https://developer.android.com/guide/navigation/get-started?hl=es-419) (developer.android.com)
-- [Fragmentos](https://developer.android.com/guide/fragments?hl=es-419) (developer.android.com)
-- [NavigationUI](https://developer.android.com/reference/androidx/navigation/ui/NavigationUI) (developer.android.com, en inglés)
-- [Cómo actualizar los componentes de IU con NavigationUI](https://developer.android.com/guide/navigation/integrations/ui?hl=es) (developer.android.com)
-- [Cómo pasar datos entre destinos](https://developer.android.com/guide/navigation/use-graph/pass-data?hl=es-419) (developer.android.com)
+- [Navigation](https://developer.android.com/guide/navigation?hl=es-419) · Visión general del componente Navigation: grafo, NavHost y NavController.
+- [Cómo comenzar a usar el componente Navigation](https://developer.android.com/guide/navigation/get-started?hl=es-419) · Paso a paso para añadir Navigation a un proyecto.
+- [Fragmentos](https://developer.android.com/guide/fragments?hl=es-419) · Qué es un fragmento, su ciclo de vida y cómo se gestiona.
+- [NavigationUI](https://developer.android.com/reference/androidx/navigation/ui/NavigationUI) · Referencia de las funciones que conectan la navegación con la barra y los menús.
+- [Cómo actualizar los componentes de IU con NavigationUI](https://developer.android.com/guide/navigation/integrations/ui?hl=es) · Cómo mantener la barra de la app sincronizada con el destino actual.
+- [Cómo pasar datos entre destinos](https://developer.android.com/guide/navigation/use-graph/pass-data?hl=es-419) · Argumentos de navegación para enviar datos de un fragmento a otro.
 
 ---
 
-[⬅️ 1.1 La plantilla de actividad básica](01-1-plantilla-actividad-basica.md) · [Índice de la unidad](../README.md#ut03--desarrollo-de-aplicaciones-para-dispositivos-móviles-persistencia-sensores) · [2.1 Componentes de la arquitectura Android ➡️](02-1-componentes-arquitectura.md)
+⬅️ [1.1 La plantilla de actividad básica](01-1-plantilla-actividad-basica.md) · 🏠 [Índice](../README.md) · ➡️ [2.1 Componentes de la arquitectura Android](02-1-componentes-arquitectura.md)
