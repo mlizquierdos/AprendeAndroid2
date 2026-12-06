@@ -184,7 +184,10 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
 | 3.4 | Creación de la base de datos: Singleton · acceso a la base de datos · Database Inspector · migraciones | [03-4-creacion-base-datos.md](UT03/03-4-creacion-base-datos.md) |
 | 3.5 | Corrutinas: scope (CoroutineScope) · builders · dispatchers y withContext | [03-5-corrutinas.md](UT03/03-5-corrutinas.md) |
 | 3.6 | Acceso asíncrono a la base de datos: MisTareas con Room | [03-6-acceso-asincrono.md](UT03/03-6-acceso-asincrono.md) |
-| **4** | **Acceso a recursos del sistema** | *Próximamente* |
+| **4** | **Acceso a recursos del sistema** | |
+| 4.1 | Intents a actividades con valor de retorno: registro de callbacks para obtener resultados | [04-1-intents-con-resultado.md](UT03/04-1-intents-con-resultado.md) |
+| 4.2 | Intents de uso común: accediendo a los ficheros del dispositivo | [04-2-intents-comunes.md](UT03/04-2-intents-comunes.md) |
+| 4.3 | Obteniendo una imagen de la cámara: preparando un proveedor de almacenamiento · obteniendo permisos para hacer fotos · usando la cámara | [04-3-imagen-camara.md](UT03/04-3-imagen-camara.md) |
 
 ### Estructura del repositorio
 
@@ -204,6 +207,9 @@ AprendeAndroid2/
     ├── 03-4-creacion-base-datos.md
     ├── 03-5-corrutinas.md
     ├── 03-6-acceso-asincrono.md
+    ├── 04-1-intents-con-resultado.md
+    ├── 04-2-intents-comunes.md
+    ├── 04-3-imagen-camara.md
     ├── soluciones/
     │   └── (soluciones de las autoevaluaciones de cada apartado)
     └── img/
@@ -283,5 +289,9 @@ En esta sección encontrarás aquellos enlaces de interés necesarios para ampli
   https://developer.android.com/training/data-storage/shared/documents-files?hl=es-419
 - **Descripción general del almacenamiento de archivos y datos.** Guía de la documentación oficial de desarrolladores de Android sobre el almacenamiento de información en el dispositivo. (developer.android.com)
   https://developer.android.com/training/data-storage?hl=es-419
+- **Selector de fotos.** Cómo elegir imágenes y vídeos sin permisos con el selector de fotos del sistema. (developer.android.com)
+  https://developer.android.com/training/data-storage/shared/photopicker?hl=es-419
+- **Cómo solicitar permisos de la app.** Flujo recomendado para pedir permisos en tiempo de ejecución. (developer.android.com)
+  https://developer.android.com/training/permissions/requesting?hl=es-419
 
 > 💡 Si alguna página no está disponible en español, cambia `?hl=es-419` por `?hl=es` o elimínalo para ver la versión original en inglés, que suele estar más actualizada.
