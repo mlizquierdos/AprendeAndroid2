@@ -125,6 +125,8 @@ El recorrido es este:
 | **NavHost** | Contenedor vacío donde se van mostrando los destinos. Su implementación para fragmentos es `NavHostFragment`. | En `content_main.xml` |
 | **NavController** | Objeto que **gestiona la navegación**: cambia el fragmento que se ve en el NavHost y mantiene la pila de retroceso. | En la actividad, a partir del `NavHostFragment`; en un fragmento, con `findNavController()` |
 
+El componente Navigation, que forma parte de **Android Jetpack**, está pensado para apps con **una actividad principal y varios destinos en forma de fragmentos**, asociada a un grafo y a un `NavHostFragment`. Si una app tiene varias actividades, **cada una puede tener su propio grafo**. Además de con botones, Navigation se integra con otros elementos de navegación más complejos, como los **paneles laterales** (*Navigation Drawer*) o la **barra de navegación inferior** (`BottomNavigationView`); y otros componentes, como `ViewPager2` (pantallas que se pasan deslizando), también trabajan con fragmentos.
+
 ### 2.2 El contenedor: `content_main.xml`
 
 ```xml
@@ -155,7 +157,7 @@ El contenedor es un **`FragmentContainerView`**, la vista que Android recomienda
 - **`android:id`**: el identificador que usa `MainActivity` para localizar el `NavHostFragment` y obtener de él el controlador.
 - **`android:name`**: la clase del fragmento. Aquí no es uno nuestro, sino `NavHostFragment`, el contenedor de la biblioteca Navigation.
 - **`app:navGraph`**: el grafo de navegación que va a usar.
-- **`app:defaultNavHost="true"`**: hace que este contenedor **intercepte el botón Atrás** del sistema. Así, al pulsar Atrás se vuelve al fragmento anterior en lugar de cerrar la app.
+- **`app:defaultNavHost="true"`**: hace que este contenedor **intercepte el botón Atrás** del sistema. Así, al pulsar Atrás se vuelve al fragmento anterior en lugar de cerrar la app. Si un mismo diseño tuviera varios NavHost (por ejemplo, dos paneles), **solo uno** puede ser el predeterminado.
 
 Fíjate también en `app:layout_behavior="@string/appbar_scrolling_view_behavior"` en la raíz: le dice al `CoordinatorLayout` que este contenido va **debajo** de la barra de la aplicación y que se coordina con ella al hacer scroll.
 

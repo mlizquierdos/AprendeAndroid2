@@ -122,6 +122,10 @@ Dos líneas. Y además:
 | **Seguridad con los hilos** | Room **no permite** consultar la base de datos desde el hilo principal (salvo que se lo pidamos explícitamente). |
 | **Migraciones asistidas** | Facilita la actualización de la base de datos cuando cambia su estructura. |
 
+Room es, por tanto, un **ORM** (*Object Relational Mapping*, mapeo objeto-relacional): una herramienta que traduce entre los **objetos** de nuestro programa y las **tablas** de una base de datos relacional. Antes de que Google publicara sus componentes de arquitectura, lo habitual era trabajar directamente con SQLite o usar ORM de terceros como *SugarORM* o *ActiveAndroid*; desde entonces, la recomendación oficial es **Room**.
+
+Room trabaja con **anotaciones** (`@Entity`, `@Dao`, `@Query`…) que, **al compilar**, se convierten en el código de acceso a la base de datos. Por eso necesita una herramienta que genere código, que configuraremos en la sección 4.
+
 ### 3.1 Los tres componentes de Room
 
 ```mermaid

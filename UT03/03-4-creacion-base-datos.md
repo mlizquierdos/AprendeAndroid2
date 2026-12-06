@@ -96,6 +96,8 @@ Paso a paso:
 3. Si no, se entra en un bloque **`synchronized`**: si dos hilos llegan a la vez, solo uno entra; el otro espera.
 4. Dentro se **vuelve a comprobar** `INSTANCIA` (puede que el otro hilo ya la haya creado mientras esperábamos) y, si sigue a `null`, se crea con **`Room.databaseBuilder()`** y se guarda con `also { INSTANCIA = it }`.
 
+> 📝 **Otras formas de implementar el Singleton.** En otros materiales verás la base de datos creada en un `object` aparte, por ejemplo `DatabaseBuilder.getInstance(context)`, con la misma idea: una variable privada con la instancia y un método que la crea solo si no existe. Es equivalente; aquí lo hacemos en el `companion object` para tener todo en la misma clase. Fíjate en que nuestra versión usa `@Volatile` y **vuelve a comprobar** la instancia dentro de `synchronized`: sin eso, en casos raros, dos hilos podrían crear dos instancias.
+
 `Room.databaseBuilder()` recibe:
 
 - El **contexto de la aplicación** (`applicationContext`). Nunca una actividad: la base de datos vive mientras vive la app y retendría una actividad destruida.
@@ -125,6 +127,8 @@ class MisTareasApp : Application() {
 }
 ```
 
+`by lazy { ... }` hace que la propiedad se inicialice **la primera vez que se usa**, no al crear el objeto: la lambda se ejecuta una sola vez y, en los accesos siguientes, devuelve el mismo valor. Es una idea parecida a `lateinit`, pero para propiedades `val`.
+
 Para que Android use nuestra clase en lugar de la `Application` por defecto, hay que indicarlo en el **`AndroidManifest.xml`**, con el atributo `android:name` de la etiqueta `<application>`:
 
 ```xml
@@ -144,6 +148,8 @@ val dao = (application as MisTareasApp).baseDatos.tareaDao()
 // En un fragmento
 val dao = (requireActivity().application as MisTareasApp).baseDatos.tareaDao()
 ```
+
+> 📝 Normalmente será el **repositorio** quien use los DAO (apartado 3.6), ofreciendo a las capas superiores una API que separa el acceso a los datos del resto de la app. Técnicamente, un ViewModel podría usar directamente la base de datos, pero perderíamos esa separación.
 
 > ⚠️ **Si olvidas `android:name` en el manifiesto**, el *cast* `as MisTareasApp` falla al ejecutar con una `ClassCastException`: Android habrá creado una `Application` normal, no la tuya.
 

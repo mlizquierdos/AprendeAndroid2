@@ -77,6 +77,7 @@ Marca la clase como entidad. Sus parámetros más útiles:
 | `primaryKeys` | Clave primaria **compuesta** por varias columnas. | — |
 | `indices` | Índices para acelerar las búsquedas. | Ninguno |
 | `foreignKeys` | Claves ajenas hacia otras tablas. | Ninguna |
+| `ignoredColumns` | Propiedades que **no** se guardarán como columnas. Se usa sobre todo con propiedades **heredadas** de una clase padre, que no podemos anotar con `@Ignore`. | Ninguna |
 
 > 💡 Es buena práctica dar a la tabla un nombre **en plural y en minúsculas** (`tareas`) con `tableName`, distinto del de la clase (`Tarea`, en singular, porque cada objeto es **una** tarea).
 
@@ -115,6 +116,10 @@ Por defecto, cada propiedad se convierte en una columna **con el mismo nombre**.
 | `index` | Crea un índice para esta columna. | `@ColumnInfo(index = true)` |
 
 Así podemos seguir las convenciones de cada mundo: en Kotlin, *camelCase* (`fechaCreacion`); en SQL, *snake_case* (`fecha_creacion`).
+
+> 📝 En SQLite, los nombres de tablas y columnas **no distinguen entre mayúsculas y minúsculas**: `TAREAS`, `Tareas` y `tareas` son la misma tabla.
+
+> ⚠️ Room necesita **leer y escribir** las propiedades de la entidad, así que no pueden ser `private` (en Java, debían ser públicas o tener *getters* y *setters*). En una `data class` de Kotlin, las propiedades del constructor ya son públicas.
 
 > ⚠️ **En las consultas SQL se usan los nombres de la tabla y de las columnas, no los de la clase y sus propiedades.** Con esta entidad escribiremos `SELECT * FROM tareas ORDER BY fecha_creacion`, no `FROM Tarea ORDER BY fechaCreacion`.
 
@@ -158,6 +163,8 @@ data class Usuario(
     val email: String          // no puede haber dos usuarios con el mismo email
 )
 ```
+
+> 💡 En la documentación de Room (*Cómo definir datos con entidades Room*) encontrarás aspectos más avanzados, como las **tablas virtuales FTS** (*Full-Text Search*), que aceleran las búsquedas de texto completo.
 
 ---
 

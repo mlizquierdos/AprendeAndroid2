@@ -39,6 +39,9 @@ Android busca las apps que han declarado, en su manifiesto, que saben hacer esa 
 | Escribir un correo | `ACTION_SENDTO` | `Uri.parse("mailto:")` + `EXTRA_EMAIL`, `EXTRA_SUBJECT`, `EXTRA_TEXT` |
 | Compartir un texto | `ACTION_SEND` | tipo `"text/plain"` + `EXTRA_TEXT` |
 | Abrir una ubicación en un mapa | `ACTION_VIEW` | `Uri.parse("geo:0,0?q=Puerta+del+Sol,+Madrid")` |
+| Hacer una foto / grabar un vídeo | `MediaStore.ACTION_IMAGE_CAPTURE` / `ACTION_VIDEO_CAPTURE` | `EXTRA_OUTPUT` con el `Uri` donde guardarlo (apartado 4.3, contratos `TakePicture` y `CaptureVideo`) |
+| Elegir un contacto de la agenda | `ACTION_PICK` | `ContactsContract.Contacts.CONTENT_URI` (contrato `PickContact`) |
+| Abrir un fichero de un tipo | `ACTION_OPEN_DOCUMENT` | tipo MIME, por ejemplo `"image/*"` (sección 2.3) |
 
 ```kotlin
 // Abrir una página web
@@ -81,6 +84,8 @@ try {
 ```
 
 > 💡 **Visibilidad de paquetes.** En código antiguo verás la comprobación `if (intent.resolveActivity(packageManager) != null)` antes de lanzar. Desde Android 11, por privacidad, una app **no puede ver** qué otras apps hay instaladas salvo que lo declare en su manifiesto con un elemento `<queries>`; sin él, esa comprobación devuelve `null` aunque la app exista. Por eso hoy se recomienda **lanzar el Intent y capturar la excepción**.
+
+> 💡 **Nuestras apps también pueden responder a acciones genéricas.** Igual que la app de mapas declara que sabe hacer `ACTION_VIEW` con `geo:`, una actividad nuestra puede declarar en el manifiesto un `<intent-filter>` con una acción, una categoría y un tipo de datos, y aparecerá como opción cuando otra app lance ese Intent (por ejemplo, para recibir textos compartidos con `ACTION_SEND`). Lo tienes explicado en *Intents comunes* ("Para saber más").
 
 ---
 
@@ -152,6 +157,38 @@ crearTexto.launch("notas.txt")                    // nombre propuesto
 ```
 
 > 💡 El contrato `GetContent("image/*")` también permite elegir un fichero de un tipo. Es más antiguo y más genérico: para imágenes y vídeos, usa el selector de fotos.
+
+El *Storage Access Framework* no solo muestra el almacenamiento del dispositivo: permite elegir documentos de cualquier **proveedor de documentos** instalado, como una **tarjeta SD** o servicios **en la nube** (Google Drive, por ejemplo). Y, como es el propio usuario quien elige el fichero, **no se requiere ningún permiso**.
+
+#### Lo mismo, con un Intent: `ACTION_OPEN_DOCUMENT` y `ACTION_GET_CONTENT`
+
+Los contratos `OpenDocument` y `GetContent` construyen por dentro un Intent con las acciones `ACTION_OPEN_DOCUMENT` y `ACTION_GET_CONTENT`. En otros materiales verás esos Intents creados a mano y lanzados con el contrato genérico `StartActivityForResult` (apartado 4.1):
+
+```kotlin
+private val cargadorImagen =
+    registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+        if (resultado.resultCode == RESULT_OK) {
+            val uri: Uri? = resultado.data?.data       // el Uri llega en los datos del Intent
+            binding.ivFoto.setImageURI(uri)
+        }
+    }
+
+// ...
+val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+    addCategory(Intent.CATEGORY_OPENABLE)
+    type = "image/*"
+}
+cargadorImagen.launch(intent)
+```
+
+Es equivalente a `OpenDocument`, pero más largo: hay que construir el Intent, comprobar el `resultCode` y extraer el `Uri` del `Intent` de respuesta. Con los contratos específicos, todo eso desaparece.
+
+¿Y qué diferencia hay entre las dos acciones?
+
+| Acción (contrato) | Uso recomendado |
+|-------------------|-----------------|
+| `ACTION_GET_CONTENT` (`GetContent`) | **Leer o importar** datos una vez, por ejemplo, una imagen que vamos a copiar en la app. El acceso al `Uri` es temporal. |
+| `ACTION_OPEN_DOCUMENT` (`OpenDocument`) | Acceder a un documento **gestionado por un proveedor** de forma **duradera**: la app puede pedir un permiso persistente (sección 2.5) y seguir abriéndolo, e incluso modificándolo, en otras sesiones. |
 
 ### 2.4 Leer y escribir un `Uri`: `ContentResolver`
 

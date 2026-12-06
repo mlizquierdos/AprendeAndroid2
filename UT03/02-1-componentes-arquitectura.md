@@ -61,7 +61,7 @@ Su punto débil: el Presenter tiene una **referencia a la vista** para llamar a 
 
 ### 1.3 Y llegó MVVM
 
-En 2017 Google publicó la **Guía de arquitectura de apps** junto con un conjunto de bibliotecas, los **componentes de arquitectura de Android** (*Android Architecture Components*, AAC), hoy integrados en **Android Jetpack**. Con ellos se recomienda una nueva arquitectura: **MVVM, Modelo-Vista-ViewModel**, que estudiaremos en el apartado 2.2.
+En la conferencia **Google I/O 2017**, Google publicó la **Guía de arquitectura de apps** junto con un conjunto de bibliotecas, los **componentes de arquitectura de Android** (*Android Architecture Components*, AAC), hoy integrados en **Android Jetpack**. Con ellos se recomienda una nueva arquitectura: **MVVM, Modelo-Vista-ViewModel**, que estudiaremos en el apartado 2.2.
 
 Antes de ver los componentes, veamos los **principios** en los que se basa esa recomendación.
 
@@ -231,6 +231,14 @@ private val _contador = MutableLiveData(0)    // solo el propietario puede cambi
 val contador: LiveData<Int> = _contador       // los demás solo pueden observarlo
 ```
 
+> 📝 **En otros materiales** verás el `LiveData` declarado así, público y con `by lazy`:
+>
+> ```kotlin
+> val miLiveData: MutableLiveData<String> by lazy { MutableLiveData<String>() }
+> ```
+>
+> `by lazy { ... }` retrasa la creación del objeto hasta la **primera vez que se usa**: la lambda se ejecuta una sola vez y las siguientes devuelve el mismo objeto (una idea parecida a `lateinit`). Funciona, pero al ser un `MutableLiveData` **público**, cualquier actividad o fragmento podría modificarlo directamente (`viewModel.miLiveData.value = ...`), saltándose al ViewModel. Por eso preferimos el patrón privado/público.
+
 > 💡 Es el mismo truco de las dos propiedades que usamos con `_binding` y `binding` en los fragmentos (apartado 1.2): una privada con todo el poder y una pública con acceso limitado.
 
 #### Observar un `LiveData`
@@ -265,6 +273,8 @@ viewModel.contador.observe(this) { valor ->
 ```
 
 Kotlin realiza automáticamente esta **conversión SAM**: cuando un método espera una interfaz de un solo método, podemos pasarle una lambda. Y como la lambda es el último parámetro, puede ir fuera de los paréntesis. Es lo mismo que ya hacíamos con `setOnClickListener { ... }`.
+
+El único método de la interfaz `Observer` se llama `onChanged(valor)` y se ejecuta cada vez que cambia el dato observado; con la lambda no hace falta escribir su nombre.
 
 ### 3.4 ViewModel
 
@@ -357,6 +367,35 @@ Fíjate en que la actividad ya **no guarda ningún dato** y **no contiene ningun
 | El sistema elimina el proceso por falta de memoria | Se pierde, igual que todo lo que esté en memoria. |
 
 > 📌 **Idea clave.** El ViewModel resuelve los **cambios de configuración**, pero **no es persistencia**: si el proceso muere o el usuario cierra la app, sus datos desaparecen. Para eso necesitaremos una base de datos (**Room**, punto 3).
+
+#### Otras formas de obtener un ViewModel: `ViewModelProvider` y `AndroidViewModel`
+
+Los delegados `by viewModels()` y `by activityViewModels()` son la forma abreviada de usar la clase **`ViewModelProvider`**, que es la que realmente crea el ViewModel la primera vez y lo devuelve después. En código y materiales anteriores verás la forma larga:
+
+```kotlin
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var viewModel: ContadorViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this)[ContadorViewModel::class.java]
+        // ...
+    }
+}
+```
+
+Hace lo mismo que `private val viewModel: ContadorViewModel by viewModels()`, que es más breve y no necesita `lateinit`.
+
+Por otro lado, si un ViewModel **necesita un `Context`** (por ejemplo, para acceder a recursos o a la base de datos), no puede recibir la actividad (regla 1, a continuación). Para eso existe la subclase **`AndroidViewModel`**, que recibe la `Application`, cuyo contexto vive tanto como la app:
+
+```kotlin
+class MiViewModel(application: Application) : AndroidViewModel(application) {
+    // getApplication<Application>() devuelve el contexto de la app
+}
+```
+
+En el apartado 3.6 veremos una alternativa que hoy se prefiere: pasar al ViewModel lo que necesite mediante una *factory*.
 
 #### Reglas de oro del ViewModel
 

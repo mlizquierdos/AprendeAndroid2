@@ -41,7 +41,7 @@ sequenceDiagram
 
 Durante años se usó `startActivityForResult(intent, codigo)` para lanzar la actividad, y se recogía el resultado sobrescribiendo `onActivityResult(codigo, resultado, datos)`. Todos los resultados de la actividad llegaban al **mismo método**, y había que distinguirlos con un `when` por el código de petición.
 
-Hoy estos métodos están **obsoletos** (*deprecated*). Los verás en tutoriales antiguos; no los uses.
+Desde la versión **1.2.0** de la biblioteca de actividades de AndroidX (`androidx.activity:activity`, `activity-ktx` en Kotlin), estos métodos están **obsoletos** (*deprecated*) en favor de la nueva **API de resultados de actividad**, que, entre otras cosas, resuelve los problemas que daba el modelo anterior al trabajar con fragmentos. Los verás en tutoriales antiguos; no los uses.
 
 ### 1.2 La forma actual: la API de resultados de actividad
 
@@ -50,7 +50,7 @@ La API actual (*Activity Result API*, de AndroidX) se basa en tres piezas:
 | Pieza | Qué es |
 |-------|--------|
 | **Contrato** (`ActivityResultContract<I, O>`) | Define **qué se pide** (el tipo de entrada `I`) y **qué se devuelve** (el tipo de salida `O`). Hay contratos predefinidos para las tareas habituales. |
-| **Callback** | La lambda que recibe el resultado, **ya con su tipo** (`O`). |
+| **Callback** | Un objeto `ActivityResultCallback<O>`, interfaz con el único método `onActivityResult(resultado)`. En la práctica, gracias a la conversión SAM, es una **lambda** escrita fuera del paréntesis, que recibe el resultado **ya con su tipo** (`O`). |
 | **Lanzador** (`ActivityResultLauncher<I>`) | El objeto que devuelve `registerForActivityResult()` y con el que se lanza la petición mediante `launch(entrada)`. |
 
 ```kotlin

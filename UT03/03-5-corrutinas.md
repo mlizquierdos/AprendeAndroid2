@@ -64,6 +64,10 @@ Ventajas:
 
 > 📝 **Para probar los ejemplos** de Kotlin puro de este apartado (los que tienen `fun main()`), usa el **Kotlin Playground** (play.kotlinlang.org), que ya incluye la biblioteca de corrutinas. En los proyectos Android, la biblioteca llega con las dependencias de `lifecycle` y `room-ktx`.
 
+La documentación de Android las describe como un **patrón de diseño de concurrencia** que permite ejecutar código de forma asíncrona. La de Kotlin añade que una corrutina se parece a un hilo, porque es un bloque de código que se ejecuta a la vez que el resto, pero **no está ligada a ningún hilo concreto**: puede suspenderse en un hilo y **reanudarse en otro**.
+
+> 📝 Las corrutinas no son la única forma de hacer trabajo asíncrono en Android. También se usan **LiveData** (como las consultas de Room del apartado 3.3), los **flujos** (`Flow`) y bibliotecas como **RxJava** o **Guava** (`ListenableFuture`). Las corrutinas son la opción recomendada hoy en Kotlin, y es la que usaremos.
+
 ### 1.3 Funciones `suspend`
 
 Una **función de suspensión** se declara con la palabra clave **`suspend`**. Puede **suspender** la corrutina que la llama (por ejemplo, para esperar un resultado) sin bloquear el hilo:
@@ -261,6 +265,11 @@ Un **dispatcher** decide **en qué hilo o grupo de hilos** se ejecuta una corrut
 | **`Dispatchers.IO`** | Un grupo de hilos para **entrada/salida** | Operaciones que **esperan**: base de datos, ficheros, red. |
 | **`Dispatchers.Default`** | Un grupo de hilos para **cálculo** (tantos como núcleos) | Operaciones que **usan la CPU**: ordenar una lista enorme, procesar una imagen, cálculos pesados. |
 
+Dos detalles más:
+
+- **`Dispatchers.IO`** puede usar por defecto **hasta 64 hilos** (o tantos como núcleos tenga la CPU, si son más), porque sus tareas pasan la mayor parte del tiempo esperando.
+- **`Dispatchers.Default`** es el que se usa **por defecto** cuando el ámbito no indica ningún dispatcher (por ejemplo, en `GlobalScope`). En cambio, `viewModelScope` y `lifecycleScope` usan `Dispatchers.Main`.
+
 > 📝 Existe también `Dispatchers.Unconfined`, para casos muy específicos. No lo usaremos.
 
 Se puede indicar el dispatcher al lanzar la corrutina:
@@ -303,6 +312,8 @@ sequenceDiagram
     D-->>M: devuelve el resultado
     M->>M: _resultado.value = primos
 ```
+
+> 📝 En otros materiales verás este mismo esquema escrito con `GlobalScope.launch(Dispatchers.Main) { val r = withContext(Dispatchers.Default) { ... } }`. La idea es idéntica: la corrutina empieza en el hilo principal y solo la parte costosa cambia de contexto. Pero en una app, sustituye `GlobalScope` por `viewModelScope` (o `lifecycleScope`), para que la corrutina se cancele cuando ya no sea necesaria.
 
 ### 5.3 Funciones *main-safe*
 

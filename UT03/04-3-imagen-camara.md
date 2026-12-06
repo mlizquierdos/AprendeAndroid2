@@ -86,7 +86,18 @@ Crea la carpeta `res/xml` (clic derecho en `res` › *New › Android Resource D
 </paths>
 ```
 
-Solo se podrán compartir ficheros de la carpeta `filesDir/fotos/`: la misma que usamos para la foto de la galería en el apartado 4.2. Otros elementos posibles son `<cache-path>` (para `cacheDir`) y `<external-files-path>` (para `getExternalFilesDir()`).
+Solo se podrán compartir ficheros de la carpeta `filesDir/fotos/`: la misma que usamos para la foto de la galería en el apartado 4.2.
+
+Cada elemento de ruta sigue la sintaxis `<elemento name="nombre" path="carpeta/" />`, donde `name` es el nombre que aparecerá en el `Uri` y `path`, la subcarpeta. Los elementos disponibles son:
+
+| Elemento | Carpeta a la que se refiere | Cómo se obtiene en código |
+|----------|-----------------------------|---------------------------|
+| `<files-path>` | Almacenamiento **interno** de la app | `filesDir` (`getFilesDir()`) |
+| `<cache-path>` | Caché del almacenamiento interno | `cacheDir` (`getCacheDir()`) |
+| `<external-files-path>` | Almacenamiento **externo** de la app | `getExternalFilesDir(...)` |
+| `<external-cache-path>` | Caché del almacenamiento externo de la app | `externalCacheDir` |
+| `<external-media-path>` | Carpetas multimedia externas de la app | `externalMediaDirs` |
+| `<external-path>` | Raíz del almacenamiento externo compartido | `Environment.getExternalStorageDirectory()` (obsoleto; con el almacenamiento con ámbito, apenas se usa) |
 
 ### 2.3 Crear el fichero y obtener su `Uri`
 
@@ -104,6 +115,18 @@ private fun crearUriFoto(): Uri {
 - Usamos un **nombre distinto en cada foto** (con la hora) para no sobrescribir la anterior y evitar que el `ImageView` muestre una versión antigua de la imagen.
 
 > ⚠️ Si la autoridad de `getUriForFile()` no coincide con la del manifiesto, o el fichero está en una carpeta que no figura en `rutas_ficheros.xml`, la app se cierra con una `IllegalArgumentException`.
+
+#### Alternativa: el almacenamiento externo de la app
+
+En otros materiales verás la foto guardada en el **almacenamiento externo de la app**, en su carpeta de imágenes, y con un fichero temporal:
+
+```kotlin
+val carpeta = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+val fichero = File.createTempFile("foto_", ".jpg", carpeta)   // nombre único automático
+val uri = FileProvider.getUriForFile(this, "$packageName.provider", fichero)
+```
+
+con `<external-files-path name="imagenes" path="Pictures/" />` en el XML de rutas y la autoridad terminada en `.provider`. Funciona igual: lo importante es que **la carpeta figure en el XML de rutas** y que **la autoridad coincida** con la del manifiesto (el sufijo, `.provider` o `.fileprovider`, es solo una convención). Como el almacenamiento externo de la app tampoco necesita permisos, elegir uno u otro es cuestión de preferencia; nosotros usamos el interno porque ahí ya guardamos la foto de la galería.
 
 ---
 
@@ -225,10 +248,46 @@ private fun mostrarPermisoDenegado() {
 }
 ```
 
+> 📝 El usuario puede consultar y cambiar en cualquier momento los permisos de una app manteniendo pulsado su icono en el menú de aplicaciones › **Información de la app** › **Permisos**.
+
 > ✅ **Buenas prácticas con los permisos:**
 > - Pide **solo** los permisos que necesites, y **en el momento** en que se vayan a usar (al pulsar el botón de la cámara, no al abrir la app).
 > - Explica **para qué** los necesitas.
 > - Si el usuario los deniega, la app debe **seguir funcionando** sin esa característica.
+
+### 3.5 Pedir varios permisos a la vez
+
+Si una función necesita varios permisos (por ejemplo, grabar un vídeo con sonido: cámara y micrófono), se piden juntos con el contrato `RequestMultiplePermissions`. Su entrada es un **array** con los permisos y su resultado, un **`Map<String, Boolean>`** que indica si se ha concedido cada uno:
+
+```kotlin
+private val pedirPermisosVideo =
+    registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permisos ->
+        // permisos = {android.permission.CAMERA=true, android.permission.RECORD_AUDIO=false}
+        val camara = permisos[Manifest.permission.CAMERA] == true
+        val microfono = permisos[Manifest.permission.RECORD_AUDIO] == true
+        if (camara && microfono) grabarVideo() else mostrarPermisoDenegado()
+    }
+
+// ...
+pedirPermisosVideo.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+```
+
+> 💡 `permisos[clave] == true` devuelve `false` tanto si el permiso se ha denegado como si no está en el mapa. En otros materiales verás `permisos.getOrDefault(clave, false)`, que hace lo mismo pero exige `minSdk` 24 o superior.
+
+### 3.6 ¿Y el permiso `WRITE_EXTERNAL_STORAGE`?
+
+En materiales y tutoriales anteriores, para hacer fotos se pedían **dos** permisos: `CAMERA` y `WRITE_EXTERNAL_STORAGE`, para poder guardar la imagen. **Hoy ese segundo permiso no hace falta:**
+
+- Escribir en el almacenamiento **interno** de la app (`filesDir`) o en su almacenamiento **externo** (`getExternalFilesDir()`) **nunca** ha requerido permisos desde Android 4.4.
+- Desde Android 10, con el **almacenamiento con ámbito**, el permiso deja de dar acceso libre al almacenamiento compartido, y desde Android 11 **no tiene ningún efecto**: el sistema simplemente lo ignora.
+
+Si una app antigua lo necesitara para versiones anteriores, se declara limitado a ellas, y **no se pide** en las nuevas:
+
+```xml
+<uses-permission
+    android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    android:maxSdkVersion="28" />
+```
 
 ---
 
@@ -259,6 +318,8 @@ private fun hacerFoto() {
 2. `launch(uri)` abre la app de cámara y le **concede permiso temporal** para escribir en ese `Uri`.
 3. El usuario hace la foto y la acepta (o cancela).
 4. El callback recibe `true` si la foto se ha guardado en el fichero. Entonces la mostramos.
+
+Por dentro, el contrato `TakePicture` lanza un Intent implícito con la acción **`MediaStore.ACTION_IMAGE_CAPTURE`** (`"android.media.action.IMAGE_CAPTURE"`) y el `Uri` en el *extra* `MediaStore.EXTRA_OUTPUT`: es uno de los Intents de uso común del apartado 4.2.
 
 ### 4.1 Sobrevivir a la recreación
 

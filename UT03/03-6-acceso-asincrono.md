@@ -67,6 +67,8 @@ interface TareaDao {
 
 > 📌 Como vimos en el apartado 3.5, los métodos `suspend` de Room **ya son *main-safe***: Room los ejecuta en un hilo de fondo por sí mismo. **No hace falta** usar `withContext(Dispatchers.IO)` para llamarlos.
 
+> 📝 **En código y materiales anteriores** verás las operaciones con la base de datos lanzadas así: `viewModelScope.launch(Dispatchers.IO) { ... }`. Funciona, pero hoy no es necesario con Room. Y ten en cuenta que, si dentro de ese bloque se modifica un `MutableLiveData`, al no estar en el hilo principal hay que usar **`postValue()`** en lugar de `value =` (apartado 2.1).
+
 Y en `TareasDatabase` **eliminamos `allowMainThreadQueries()`**:
 
 ```kotlin

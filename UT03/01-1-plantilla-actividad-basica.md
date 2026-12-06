@@ -130,6 +130,10 @@ La **barra de la aplicación** (o barra de acción) es la franja horizontal situ
 
 > 💡 `MaterialToolbar` es la versión de Material Design de la clásica `androidx.appcompat.widget.Toolbar` (de la que hereda): se usa exactamente igual, pero aplica automáticamente los colores y estilos del tema Material. Si encuentras ejemplos o proyectos antiguos con `Toolbar`, funcionan igual.
 
+**El título de la barra.** El nombre de la app que aparece en la barra procede del atributo `android:label="@string/app_name"` del `AndroidManifest.xml`; para cambiarlo, se modifica el recurso `app_name` en `res/values/strings.xml`. En la Basic Activity, además, la barra está enlazada con la navegación (apartado 1.2) y muestra el `android:label` del **fragmento** que se ve en cada momento.
+
+**El menú de opciones.** El botón de los tres puntos verticales despliega el menú definido en `res/menu/menu_main.xml`. Se gestiona en la propia `MainActivity` con los métodos que ya conoces de la UT02 (`onCreateOptionsMenu()` y `onOptionsItemSelected()`), como veremos en la sección 3.
+
 #### `<include>`: el contenido principal en otro fichero
 
 La etiqueta `<include>` **inserta otro layout** en ese punto, como si su contenido estuviera escrito ahí. La plantilla separa así la "carcasa" de la pantalla (barra y FAB, en `activity_main.xml`) del contenido que cambia (en `content_main.xml`). Es una forma de **separar la funcionalidad** y mantener cada fichero pequeño y legible.
@@ -139,6 +143,12 @@ La etiqueta `<include>` **inserta otro layout** en ese punto, como si su conteni
 Es un botón circular que **flota** sobre el contenido. Lo define Material Design para la **acción principal** de la pantalla: redactar un correo, añadir un contacto, crear una nota…
 
 Su icono se indica con `app:srcCompat`. La plantilla usa un icono del *stock* de Android, `@android:drawable/ic_dialog_email` (un sobre), que podemos cambiar por cualquier otro: por ejemplo `@android:drawable/ic_input_add` para un "+", o un icono vectorial propio creado con **File › New › Vector Asset**.
+
+**Su color** lo toma del **tema** de la app (`res/values/themes.xml`). Con los temas actuales de Material 3, el FAB usa el color de contenedor del color primario (`colorPrimaryContainer`); para cambiar solo el de este botón, basta con el atributo `app:backgroundTint="@color/..."`.
+
+> 📝 En materiales y proyectos antiguos (temas *MaterialComponents* o *AppCompat*) verás que el color del FAB se cambia con `colorAccent` en `res/values/colors.xml`. Con Material 3 ese atributo ya no se usa.
+
+> 💡 `CoordinatorLayout`, `AppBarLayout` y `FloatingActionButton` necesitan sus bibliotecas, pero no hay que añadirlas: la de Material Design (`libs.material`), que incluye la plantilla, ya las trae consigo. `CoordinatorLayout` forma parte de **Android Jetpack**, el conjunto de bibliotecas de Google que nos ayuda a seguir las prácticas recomendadas y a escribir código que funcione igual en distintos dispositivos y versiones; sus paquetes empiezan por `androidx`.
 
 ---
 
@@ -219,6 +229,12 @@ Buena parte de este código ya lo conoces de la UT02. Repasémoslo por bloques:
 6. **`onSupportNavigateUp()`.** Se ejecuta al pulsar la flecha de volver de la barra. Delega en el `NavController` para que vuelva al fragmento anterior (`navigateUp`). Si no hay nada a lo que volver, se aplica el comportamiento por defecto.
 
 > 📌 **Idea clave.** En la Basic Activity, la actividad apenas tiene lógica propia: monta la "carcasa" (barra, menú, FAB) y **delega el contenido en los fragmentos**. Es justo lo contrario de lo que hacíamos en la UT02, donde cada pantalla era una actividad.
+
+En resumen, los puntos clave de la plantilla son:
+
+- El layout de la actividad principal **no define vistas de contenido**: solo la barra y el botón flotante.
+- Las vistas propias de la app van en `content_main.xml` (y, como veremos, en los fragmentos), que se incorpora con un `<include>`.
+- Así, las **vistas "del sistema"** (barra, FAB) quedan separadas de las **vistas exclusivas de la aplicación**.
 
 ### 3.1 Dependencias que añade la plantilla
 
